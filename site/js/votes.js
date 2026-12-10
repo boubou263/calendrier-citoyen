@@ -44,14 +44,7 @@ export function blocVotesDebat(debat, estPasse, seanceAAutresVotes) {
       "Aucun vote n'est relié directement à ce sujet dans les données officielles : "
       + "consultez les « Autres votes de la séance » ci-dessous." });
   }
-  return creer("p", { classe: "vote-absent" }, [
-    creer("span", { classe: "non-disponible", texte: `Résultat du vote : ${NON_DISPONIBLE}.` }),
-    creer("span", {
-      classe: "explication",
-      texte: " Seuls les scrutins publics sont publiés ; les votes à main levée ne le sont pas, "
-        + "et un débat peut aussi se poursuivre lors d'une autre séance.",
-    }),
-  ]);
+  return creer("p", { classe: "vote-absent non-disponible", texte: `Résultat du vote : ${NON_DISPONIBLE}` });
 }
 
 /**
@@ -62,11 +55,6 @@ export function blocAutresVotesSeance(seance) {
   if (seance.autres_votes.length === 0) return null;
   return creer("section", { classe: "autres-votes-seance" }, [
     creer("h4", { texte: "Autres votes de la séance" }),
-    creer("p", {
-      classe: "explication",
-      texte: "Ces votes ne sont pas reliés à un sujet précis de l'ordre du jour dans les données officielles ; "
-        + "leur intitulé indique le texte concerné.",
-    }),
     blocVotes(seance.autres_votes, "de cette séance"),
   ]);
 }
@@ -134,12 +122,6 @@ function detailMotion(vote) {
   if (vote.resultat === "adopté") consequence = "La motion est adoptée : le Gouvernement est renversé et doit démissionner.";
   if (vote.resultat === "rejeté") consequence = "La motion est rejetée : le Gouvernement reste en place.";
   if (consequence) elements.push(creer("p", { classe: "consequence", texte: consequence }));
-
-  elements.push(creer("p", {
-    classe: "explication",
-    texte: "Pour une motion de censure, seuls les votes « pour » sont comptés : "
-      + "elle doit réunir la majorité absolue des députés pour être adoptée.",
-  }));
   return elements;
 }
 

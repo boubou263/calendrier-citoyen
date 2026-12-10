@@ -30,11 +30,6 @@ export function blocGroupes(vote) {
   }
 
   bloc.append(legende(), creer("ul", { classe: "liste-groupes" }, vote.groupes.map(ligneGroupe)));
-  bloc.append(creer("p", {
-    classe: "explication",
-    texte: "Les députés votent par groupe politique. Un groupe correspond souvent à un parti, "
-      + "mais peut en réunir plusieurs ; les « non inscrits » n'appartiennent à aucun groupe.",
-  }));
   return bloc;
 }
 
@@ -79,7 +74,8 @@ function ligneGroupe([code, pour, contre, abstentions, membres]) {
       creer("span", { classe: "nom-groupe" }, [
         pastille,
         creer("strong", { texte: sigle }),
-        creer("span", { classe: "nom-complet", texte: ` ${nom}` }),
+        // Certains groupes ont un nom identique à leur sigle : on ne le répète pas.
+        nom !== sigle ? creer("span", { classe: "nom-complet", texte: ` ${nom}` }) : null,
       ]),
       creer("span", { classe: "chiffres-groupe", texte: chiffres }),
     ]),
