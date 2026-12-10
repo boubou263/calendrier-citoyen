@@ -1,0 +1,70 @@
+# Publication automatique du site sur GitHub Pages.
+#
+# Ce fichier est lu par GitHub (pas par votre ordinateur). Il :
+#   1. télécharge les dernières données de l'Assemblée nationale ;
+#   2. les transforme pour le site ;
+#   3. publie le dossier site/ sur GitHub Pages.
+#
+# Quand ? Chaque jour à 5 h 00 (heure de Paris en hiver), à chaque
+# sauvegarde envoyée sur GitHub, et à la demande (bouton « Run workflow »
+# dans l'onglet « Actions » du dépôt).
+#
+# Si le téléchargement échoue, rien n'est publié : le site en ligne garde
+# simplement la version de la veille.
+
+name: Publier le site
+
+on:
+  schedule:
+    - cron: "0 4 * * *"   # tous les jours à 4 h 00 UTC (5 h à Paris en hiver, 6 h en été)
+  push:
+    branches: [master]
+  workflow_dispatch:       # lancement à la main
+
+# Droits nécessaires pour publier sur GitHub Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Une seule publication à la fois.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code du projet
+        uses: actions/checkout@v7
+
+      - name: Installer Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Télécharger les données de l'Assemblée nationale
+        run: python scripts/recuperer_donnees.py
+
+      - name: Transformer les données pour le site
+        run: python scripts/transformer_donnees.py
+
+      - name: Préparer GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Envoyer le dossier du site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - name: Publier sur GitHub Pages
+        id: publication
+        uses: actions/deploy-pages@v5
