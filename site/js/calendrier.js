@@ -14,8 +14,12 @@ const JOURS_SEMAINE = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
  * @param jourChoisi    jour actuellement sélectionné (« 2026-12-10 ») ou null
  * @param jourActuel    date du jour (pour le repère « aujourd'hui »)
  * @param quandOnChoisit fonction appelée avec le jour cliqué
+ * @param focusSurJourChoisi vrai pour replacer le curseur clavier sur le jour choisi
+ *                       (sinon, en redessinant la grille, il serait perdu)
  */
-export function afficherCalendrier(conteneur, { mois, seances, jourChoisi, jourActuel, quandOnChoisit }) {
+export function afficherCalendrier(conteneur, {
+  mois, seances, jourChoisi, jourActuel, quandOnChoisit, focusSurJourChoisi = false,
+}) {
   // Nombre de séances par jour.
   const nombreParJour = new Map();
   for (const seance of seances) {
@@ -32,7 +36,7 @@ export function afficherCalendrier(conteneur, { mois, seances, jourChoisi, jourA
 
   // Cases vides avant le 1er du mois, pour commencer le bon jour de la semaine.
   for (let i = 0; i < positionDansLaSemaine(jours[0]); i++) {
-    conteneur.append(creer("div", { classe: "case case-vide" }));
+    conteneur.append(creer("div", { classe: "case case-vide", attributs: { "aria-hidden": "true" } }));
   }
 
   for (const jour of jours) {
@@ -41,9 +45,12 @@ export function afficherCalendrier(conteneur, { mois, seances, jourChoisi, jourA
     const estAujourdhui = jour === jourActuel;
 
     if (nombre === 0) {
+      // Jour sans séance : simple repère visuel, ignoré par les lecteurs d'écran
+      // (ils n'annoncent ainsi que les jours où il se passe quelque chose).
       conteneur.append(creer("div", {
         classe: "case" + (estAujourdhui ? " case-aujourdhui" : ""),
         texte: numero,
+        attributs: { "aria-hidden": "true" },
       }));
       continue;
     }
@@ -56,7 +63,8 @@ export function afficherCalendrier(conteneur, { mois, seances, jourChoisi, jourA
       attributs: {
         type: "button",
         "aria-pressed": String(jour === jourChoisi),
-        "aria-label": `${dateLongue(jour)} : ${texteSeances}`,
+        "aria-label": `${dateLongue(jour)} : ${texteSeances}`
+          + (estAujourdhui ? " (aujourd'hui)" : jour > jourActuel ? " (à venir)" : ""),
       },
     }, [
       creer("span", { texte: numero }),
@@ -64,5 +72,6 @@ export function afficherCalendrier(conteneur, { mois, seances, jourChoisi, jourA
     ]);
     bouton.addEventListener("click", () => quandOnChoisit(jour));
     conteneur.append(bouton);
+    if (focusSurJourChoisi && jour === jourChoisi) bouton.focus();
   }
 }

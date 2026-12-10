@@ -11,7 +11,7 @@ import { definirGroupes } from "./groupes.js";
 import { afficherCalendrier } from "./calendrier.js";
 import { afficherJour } from "./jour.js";
 import { afficherPiedDePage } from "./pied-de-page.js";
-import { aujourdhui, moisVoisin, nomMois } from "./outils.js";
+import { aujourdhui, dateLongue, moisVoisin, nomMois } from "./outils.js";
 
 const elements = {
   titreMois: document.getElementById("titre-mois"),
@@ -79,10 +79,11 @@ function choisirJour(jourSouhaite) {
 
 function choisirJourCourant(jour) {
   etat.jour = jour;
-  dessiner();
+  dessiner({ focusSurJourChoisi: true });
   // Sur mobile, le détail est sous le calendrier : on le fait apparaître.
   if (window.matchMedia("(max-width: 900px)").matches) {
-    elements.detailJour.scrollIntoView({ behavior: "smooth", block: "start" });
+    const sansAnimation = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    elements.detailJour.scrollIntoView({ behavior: sansAnimation ? "auto" : "smooth", block: "start" });
   }
 }
 
@@ -91,7 +92,7 @@ function changerDeMois(decalage) {
 }
 
 /** Redessine toute la page à partir de l'état. */
-function dessiner() {
+function dessiner({ focusSurJourChoisi = false } = {}) {
   elements.titreMois.textContent = nomMois(etat.mois);
   elements.precedent.disabled = etat.mois <= etat.moisDisponibles[0];
   elements.suivant.disabled = etat.mois >= etat.moisDisponibles[etat.moisDisponibles.length - 1];
@@ -102,6 +103,7 @@ function dessiner() {
     jourChoisi: etat.jour,
     jourActuel: etat.jourActuel,
     quandOnChoisit: choisirJourCourant,
+    focusSurJourChoisi,
   });
   afficherJour(elements.detailJour, {
     jour: etat.jour,
@@ -112,6 +114,19 @@ function dessiner() {
 
   // Met à jour l'adresse sans ajouter d'entrée dans l'historique du navigateur.
   history.replaceState(null, "", `#${etat.jour || etat.mois}`);
+
+  annoncer();
+}
+
+/** Phrase courte lue par les lecteurs d'écran pour dire ce qui vient de s'afficher. */
+function annoncer() {
+  const annonce = document.getElementById("annonce");
+  if (!etat.jour) {
+    annonce.textContent = `${nomMois(etat.mois)} : aucune séance publique.`;
+    return;
+  }
+  const nombre = etat.seances.filter((s) => s.date === etat.jour).length;
+  annonce.textContent = `${dateLongue(etat.jour)} : ${nombre === 1 ? "1 séance affichée" : `${nombre} séances affichées`}.`;
 }
 
 /** Lit « #2026-12-10 » ou « #2026-12 » dans l'adresse de la page. */

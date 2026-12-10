@@ -33,9 +33,11 @@ export function lienOfficiel(adresse, texte) {
       href: adresse,
       target: "_blank",
       rel: "noopener noreferrer",
-      title: `${texte} (site officiel, nouvel onglet)`,
     },
-  });
+  }, [
+    // Invisible à l'écran (la flèche ↗ suffit), mais lu par les lecteurs d'écran.
+    creer("span", { classe: "pour-lecteur-ecran", texte: " (site officiel, s'ouvre dans un nouvel onglet)" }),
+  ]);
 }
 
 /** Texte affiché quand une information manque dans les données. */

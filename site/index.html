@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Permet aux personnes qui naviguent au clavier d'aller directement au détail du jour. -->
+  <a class="lien-evitement" href="#detail-jour">Aller au détail du jour</a>
+
   <header class="entete">
     <h1>Calendrier citoyen des débats</h1>
     <p class="sous-titre">Les séances publiques de l'Assemblée nationale, jour par jour.</p>
@@ -18,10 +21,10 @@
     <section class="bloc-calendrier" aria-labelledby="titre-mois">
       <div class="navigation-mois">
         <button type="button" id="mois-precedent" class="bouton-mois" aria-label="Mois précédent">&#8249;</button>
-        <h2 id="titre-mois" aria-live="polite">Chargement…</h2>
+        <h2 id="titre-mois">Chargement…</h2>
         <button type="button" id="mois-suivant" class="bouton-mois" aria-label="Mois suivant">&#8250;</button>
       </div>
-      <div id="calendrier" class="calendrier"></div>
+      <div id="calendrier" class="calendrier" role="group" aria-labelledby="titre-mois"></div>
       <p class="legende">
         <span class="pastille pastille-passee" aria-hidden="true"></span> séance passée
         <span class="pastille pastille-a-venir" aria-hidden="true"></span> séance à venir
@@ -29,10 +32,13 @@
     </section>
 
     <!-- Colonne de droite : le détail du jour choisi -->
-    <section id="detail-jour" class="bloc-jour" aria-live="polite">
+    <section id="detail-jour" class="bloc-jour" tabindex="-1">
       <p>Chargement des données…</p>
     </section>
   </main>
+
+  <!-- Annonce courte lue par les lecteurs d'écran quand le jour ou le mois change. -->
+  <p id="annonce" class="pour-lecteur-ecran" aria-live="polite"></p>
 
   <footer class="pied" id="pied-de-page">
     <p>Chargement des informations sur la source…</p>

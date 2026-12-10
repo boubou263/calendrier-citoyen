@@ -16,6 +16,13 @@
   --fond: #f6f7fa;
   --blanc: #ffffff;
   --arrondi: 8px;
+
+  /* Couleurs des barres de vote. Choisies avec des luminosités très
+     différentes pour rester distinguables par les personnes daltoniennes. */
+  --vote-pour: #14532d;        /* vert foncé */
+  --vote-contre: #e8590c;      /* orange vif */
+  --vote-abstention: #6b7280;  /* gris moyen */
+  --vote-absent: #e4e6eb;      /* gris très clair : n'ont pas voté */
 }
 
 * { box-sizing: border-box; }
@@ -30,9 +37,41 @@ body {
 }
 
 a { color: var(--bleu); }
-a:focus-visible, button:focus-visible {
-  outline: 3px solid #f0a500;
+/* Repère visible quand on navigue au clavier (touche Tab) :
+   un anneau blanc puis un contour foncé, visible sur tous les fonds. */
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 3px solid #111111;
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--blanc);
+}
+
+/* Texte lu par les lecteurs d'écran mais invisible à l'écran. */
+.pour-lecteur-ecran {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Lien d'évitement : invisible, il apparaît quand on arrive dessus au clavier. */
+.lien-evitement {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  padding: 8px 14px;
+  background: var(--blanc);
+  color: var(--bleu);
+  font-weight: 600;
+  border-radius: 6px;
+  z-index: 10;
+}
+.lien-evitement:focus { top: 12px; }
+
+/* Pour les personnes sensibles aux animations : pas de défilement animé. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 /* ---------- En-tête ---------- */
@@ -203,7 +242,9 @@ a:focus-visible, button:focus-visible {
 .non-disponible { color: var(--gris-doux); font-style: italic; }
 
 /* Petite flèche indiquant qu'un lien s'ouvre dans un nouvel onglet. */
-a[target="_blank"]::after { content: " ↗"; font-size: 0.85em; }
+/* La flèche est décorative : le « / "" » demande aux lecteurs d'écran de ne pas la lire
+   (la mention « nouvel onglet » est donnée par un texte caché, voir outils.js). */
+a[target="_blank"]::after { content: " ↗"; content: " ↗" / ""; font-size: 0.85em; }
 
 /* ---------- Votes ---------- */
 .votes { margin-top: 10px; }
@@ -252,11 +293,13 @@ a[target="_blank"]::after { content: " ↗"; font-size: 0.85em; }
   height: 10px;
   border-radius: 5px;
   overflow: hidden;
-  background: #eceef2;
+  background: var(--vote-absent);
 }
-.part-pour { background: #2e8b57; }
-.part-contre { background: #c0392b; }
-.part-abstention { background: #a0a4ad; }
+/* Fin trait blanc entre deux morceaux de barre, pour bien les distinguer. */
+.barre-vote > span:not(:last-child) { border-right: 2px solid var(--blanc); }
+.part-pour { background: var(--vote-pour); }
+.part-contre { background: var(--vote-contre); }
+.part-abstention { background: var(--vote-abstention); }
 
 /* Liste repliée des autres votes */
 .liste-votes summary {
@@ -288,7 +331,7 @@ a[target="_blank"]::after { content: " ↗"; font-size: 0.85em; }
   padding-top: 10px;
   border-top: 1px dashed var(--gris-bordure);
 }
-.vote-groupes h5 { margin: 0 0 4px; font-size: 0.95rem; }
+.titre-groupes { margin: 0 0 4px; font-size: 0.95rem; font-weight: 700; }
 .legende-groupes {
   display: flex;
   flex-wrap: wrap;
@@ -305,8 +348,8 @@ a[target="_blank"]::after { content: " ↗"; font-size: 0.85em; }
   margin-right: 4px;
   vertical-align: -1px;
 }
-.part-absent { background: #e4e6eb; }
-.legende-groupes .part-absent { border: 1px solid #c4c8d0; }
+.part-absent { background: var(--vote-absent); }
+.legende-groupes .part-absent { border: 1px solid #8a8f99; }
 
 .liste-groupes { list-style: none; margin: 0; padding: 0; }
 .ligne-groupe { padding: 5px 0; }
@@ -328,7 +371,7 @@ a[target="_blank"]::after { content: " ↗"; font-size: 0.85em; }
   margin-right: 6px;
   background: var(--gris-bordure);
 }
-.barre-groupe { height: 8px; background: #e4e6eb; }
+.barre-groupe { height: 8px; }
 
 .groupes-replies summary {
   cursor: pointer;

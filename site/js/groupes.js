@@ -21,7 +21,7 @@ export function definirGroupes(groupes) {
 /** Bloc « Comment ont voté les groupes » pour un vote. */
 export function blocGroupes(vote) {
   const bloc = creer("div", { classe: "vote-groupes" }, [
-    creer("h5", { texte: "Comment ont voté les groupes politiques" }),
+    creer("p", { classe: "titre-groupes", texte: "Comment ont voté les groupes politiques" }),
   ]);
 
   if (!vote.groupes || vote.groupes.length === 0) {
