@@ -38,3 +38,4 @@ Organiser le code pour que ces ajouts restent faciles, sans les développer main
 - Toujours proposer un plan avant de coder une nouvelle fonctionnalité.
 - Avancer par petites étapes testables.
 - Expliquer les choix en termes simples : le porteur du projet débute.
+- À la fin de chaque étape, une fois celle-ci testée, faire une sauvegarde Git (un commit) avec un message clair en français décrivant ce qui a été fait. Ne jamais faire de commit d'une étape non terminée ou qui ne fonctionne pas.
