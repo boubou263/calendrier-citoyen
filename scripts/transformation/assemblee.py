@@ -55,27 +55,45 @@ def lien_scrutin(legislature, numero):
 # ---------------------------------------------------------------------------
 
 def lire_seances(chemin_agenda_zip):
-    """Renvoie la liste des séances publiques de l'Assemblée, simplifiées."""
-    seances = []
+    """
+    Renvoie deux choses :
+    - la liste des séances publiques de l'Assemblée, simplifiées ;
+    - un dictionnaire des séances remplacées : { ancien identifiant → nouveau }.
+
+    Pourquoi des séances remplacées ? Il arrive que l'Assemblée recrée une
+    séance : l'ancienne passe à « Supprimé », une nouvelle « Confirmé » la
+    remplace avec le même compte rendu. Mais les votes pointent parfois encore
+    vers l'ancienne. On s'en sert pour les rediriger vers la bonne séance.
+    """
+    gardees = []
+    supprimees = []
     for contenu in lire_json_dans_zip(chemin_agenda_zip):
         reunion = contenu["reunion"]
-        if not _est_seance_publique_valide(reunion):
+        if not _est_seance_publique(reunion):
             continue
-        seances.append(_simplifier_seance(reunion))
+        if reunion["cycleDeVie"]["etat"] == ETAT_SUPPRIME:
+            supprimees.append(reunion)
+        else:
+            gardees.append(reunion)
+
+    # Séance gardée correspondant à chaque compte rendu.
+    par_compte_rendu = {r["compteRenduRef"]: r["uid"] for r in gardees if r.get("compteRenduRef")}
+    remplacements = {
+        r["uid"]: par_compte_rendu[r["compteRenduRef"]]
+        for r in supprimees
+        if r.get("compteRenduRef") in par_compte_rendu
+    }
+
+    seances = [_simplifier_seance(r) for r in gardees]
     seances.sort(key=lambda seance: seance["debut"])
-    return seances
+    return seances, remplacements
 
 
-def _est_seance_publique_valide(reunion):
-    if reunion.get("@xsi:type") != "seance_type":
-        return False
-    if reunion.get("organeReuniRef") != ORGANE_SEANCE_PUBLIQUE:
-        return False
-    # Une séance « Supprimé » est en principe annulée. Mais quelques-unes
-    # (5 en décembre 2026) ont quand même un compte rendu et des votes :
-    # elles ont donc bien eu lieu. Le compte rendu sert de preuve.
-    a_eu_lieu = bool(reunion.get("compteRenduRef"))
-    return reunion["cycleDeVie"]["etat"] != ETAT_SUPPRIME or a_eu_lieu
+def _est_seance_publique(reunion):
+    return (
+        reunion.get("@xsi:type") == "seance_type"
+        and reunion.get("organeReuniRef") == ORGANE_SEANCE_PUBLIQUE
+    )
 
 
 def _simplifier_seance(reunion):
@@ -165,11 +183,14 @@ def _porte_sur_l_ensemble(titre):
 # Rattachement des votes aux séances et aux débats
 # ---------------------------------------------------------------------------
 
-def rattacher_votes(seances, scrutins):
+def rattacher_votes(seances, scrutins, remplacements):
     """
     Place chaque vote dans sa séance, puis dans le débat qui porte sur le même
     dossier législatif. Si aucun débat ne correspond, le vote va dans
     « autres_votes » de la séance.
+
+    `remplacements` redirige les votes d'une séance recréée vers la nouvelle
+    (voir lire_seances).
 
     Renvoie le nombre de votes dont la séance est introuvable (pour contrôle).
     """
@@ -177,6 +198,8 @@ def rattacher_votes(seances, scrutins):
     votes_sans_seance = 0
 
     for vote in scrutins:
+        if vote["seance"] in remplacements:
+            vote["seance"] = remplacements[vote["seance"]]
         seance = seances_par_id.get(vote["seance"])
         if seance is None:
             votes_sans_seance += 1
@@ -212,14 +235,15 @@ def transformer(dossier_donnees_brutes):
     - "controle" : quelques chiffres pour vérifier que tout s'est bien passé.
     """
     dossier = os.path.join(dossier_donnees_brutes, "assemblee")
-    seances = lire_seances(os.path.join(dossier, "agenda.zip"))
+    seances, remplacements = lire_seances(os.path.join(dossier, "agenda.zip"))
     scrutins = lire_scrutins(os.path.join(dossier, "scrutins.zip"))
-    votes_sans_seance = rattacher_votes(seances, scrutins)
+    votes_sans_seance = rattacher_votes(seances, scrutins, remplacements)
 
     return {
         "seances": seances,
         "controle": {
             "seances": len(seances),
+            "seances_recreees": len(remplacements),
             "debats": sum(len(s["debats"]) for s in seances),
             "votes": len(scrutins),
             "votes_rattaches_a_un_debat": sum(len(d["votes"]) for s in seances for d in s["debats"]),

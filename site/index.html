@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendrier citoyen des débats à l'Assemblée nationale</title>
+  <meta name="description" content="Suivez simplement le calendrier des débats de l'Assemblée nationale : quand se prennent les décisions et ce qui a été débattu.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="entete">
+    <h1>Calendrier citoyen des débats</h1>
+    <p class="sous-titre">Les séances publiques de l'Assemblée nationale, jour par jour.</p>
+  </header>
+
+  <main class="contenu">
+    <!-- Colonne de gauche : le calendrier du mois -->
+    <section class="bloc-calendrier" aria-labelledby="titre-mois">
+      <div class="navigation-mois">
+        <button type="button" id="mois-precedent" class="bouton-mois" aria-label="Mois précédent">&#8249;</button>
+        <h2 id="titre-mois" aria-live="polite">Chargement…</h2>
+        <button type="button" id="mois-suivant" class="bouton-mois" aria-label="Mois suivant">&#8250;</button>
+      </div>
+      <div id="calendrier" class="calendrier"></div>
+      <p class="legende">
+        <span class="pastille pastille-passee" aria-hidden="true"></span> séance passée
+        <span class="pastille pastille-a-venir" aria-hidden="true"></span> séance à venir
+      </p>
+    </section>
+
+    <!-- Colonne de droite : le détail du jour choisi -->
+    <section id="detail-jour" class="bloc-jour" aria-live="polite">
+      <p>Chargement des données…</p>
+    </section>
+  </main>
+
+  <footer class="pied" id="pied-de-page">
+    <p>Chargement des informations sur la source…</p>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

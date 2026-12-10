@@ -56,7 +56,7 @@ Parmi les séances :
 ### Pièges à gérer dans le script
 
 1. **Les séances et points supprimés.** Plus de la moitié des points sont marqués `Supprimé`, car ils ont été déplacés ou annulés. Il faut les écarter, sinon on afficherait des débats qui n'ont pas eu lieu.
-   *Découvert à l'étape 3 :* 5 séances marquées `Supprimé` ont pourtant un compte rendu et des votes (par exemple celle du 15 janvier 2026 au matin). Elles ont donc bien eu lieu. Règle retenue : on garde une séance « Supprimé » quand elle a un compte rendu.
+   *Découvert aux étapes 3 et 4 :* 5 séances marquées `Supprimé` ont pourtant un compte rendu et des votes (par exemple celle du 15 janvier 2026 au matin). En réalité, l'Assemblée a **recréé** ces séances : chacune a une jumelle `Confirmé` avec le même compte rendu, mais les votes pointent encore vers l'ancienne. Règle retenue : on écarte la séance supprimée et on **redirige ses votes vers la séance confirmée qui a le même compte rendu**.
 2. **La liste des points n'a pas toujours la même forme.** Selon le nombre de points, on reçoit une liste, un élément seul, ou rien du tout (44 séances n'ont aucun point). Le script devra uniformiser.
 3. **Les intitulés sont longs.** Ils commencent par « Discussion de… » ou « Suite de la discussion de… ». On pourra les raccourcir à l'affichage, mais sans jamais en changer le sens.
 

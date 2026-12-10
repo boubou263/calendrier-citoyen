@@ -1,0 +1,68 @@
+/*
+  Affichage de la grille du calendrier d'un mois.
+  Les jours qui ont au moins une séance sont des boutons cliquables.
+*/
+
+import { creer, dateLongue, joursDuMois, positionDansLaSemaine } from "./outils.js";
+
+const JOURS_SEMAINE = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
+
+/**
+ * @param conteneur     élément où dessiner la grille
+ * @param mois          « 2026-12 »
+ * @param seances       séances du mois
+ * @param jourChoisi    jour actuellement sélectionné (« 2026-12-10 ») ou null
+ * @param jourActuel    date du jour (pour le repère « aujourd'hui »)
+ * @param quandOnChoisit fonction appelée avec le jour cliqué
+ */
+export function afficherCalendrier(conteneur, { mois, seances, jourChoisi, jourActuel, quandOnChoisit }) {
+  // Nombre de séances par jour.
+  const nombreParJour = new Map();
+  for (const seance of seances) {
+    nombreParJour.set(seance.date, (nombreParJour.get(seance.date) || 0) + 1);
+  }
+
+  conteneur.replaceChildren();
+
+  for (const nom of JOURS_SEMAINE) {
+    conteneur.append(creer("div", { classe: "jour-semaine", texte: nom, attributs: { "aria-hidden": "true" } }));
+  }
+
+  const jours = joursDuMois(mois);
+
+  // Cases vides avant le 1er du mois, pour commencer le bon jour de la semaine.
+  for (let i = 0; i < positionDansLaSemaine(jours[0]); i++) {
+    conteneur.append(creer("div", { classe: "case case-vide" }));
+  }
+
+  for (const jour of jours) {
+    const numero = String(Number(jour.slice(8)));
+    const nombre = nombreParJour.get(jour) || 0;
+    const estAujourdhui = jour === jourActuel;
+
+    if (nombre === 0) {
+      conteneur.append(creer("div", {
+        classe: "case" + (estAujourdhui ? " case-aujourdhui" : ""),
+        texte: numero,
+      }));
+      continue;
+    }
+
+    const texteSeances = nombre === 1 ? "1 séance" : `${nombre} séances`;
+    const bouton = creer("button", {
+      classe: "case case-seance"
+        + (jour >= jourActuel ? " a-venir" : "")
+        + (estAujourdhui ? " case-aujourdhui" : ""),
+      attributs: {
+        type: "button",
+        "aria-pressed": String(jour === jourChoisi),
+        "aria-label": `${dateLongue(jour)} : ${texteSeances}`,
+      },
+    }, [
+      creer("span", { texte: numero }),
+      creer("span", { classe: "nombre-seances", texte: texteSeances, attributs: { "aria-hidden": "true" } }),
+    ]);
+    bouton.addEventListener("click", () => quandOnChoisit(jour));
+    conteneur.append(bouton);
+  }
+}
