@@ -1,0 +1,6 @@
+# Données téléchargées : trop volumineuses, et recréées par scripts/recuperer_donnees.py
+donnees_brutes/
+
+# Fichiers temporaires de Python
+__pycache__/
+*.pyc
