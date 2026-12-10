@@ -1,10 +1,10 @@
 /*
   Affichage du détail d'un jour : ses séances et, pour chacune,
-  les sujets débattus avec les liens vers le site officiel.
-  (Les résultats des votes seront ajoutés à l'étape 5.)
+  les sujets débattus, les résultats des votes et les liens vers le site officiel.
 */
 
 import { creer, dateLongue, heure, lienOfficiel, nomMois, NON_DISPONIBLE } from "./outils.js";
+import { blocAutresVotesSeance, blocVotesDebat } from "./votes.js";
 
 /**
  * @param conteneur  élément où afficher le détail
@@ -35,12 +35,13 @@ export function afficherJour(conteneur, { jour, mois, seances, jourActuel }) {
     }),
   );
 
+  const estPasse = jour < jourActuel;
   for (const seance of seancesDuJour) {
-    conteneur.append(blocSeance(seance, aVenir));
+    conteneur.append(blocSeance(seance, aVenir, estPasse));
   }
 }
 
-function blocSeance(seance, aVenir) {
+function blocSeance(seance, aVenir, estPasse) {
   const titre = seance.rang_dans_la_journee
     ? `${seance.rang_dans_la_journee} séance`
     : "Séance publique";
@@ -68,12 +69,14 @@ function blocSeance(seance, aVenir) {
   if (seance.debats.length === 0) {
     bloc.append(creer("p", { classe: "non-disponible", texte: `Ordre du jour : ${NON_DISPONIBLE}` }));
   } else {
-    bloc.append(creer("ul", { classe: "debats" }, seance.debats.map(blocDebat)));
+    bloc.append(creer("ul", { classe: "debats" }, seance.debats.map((d) => blocDebat(d, estPasse, seance.autres_votes.length > 0))));
   }
+  const autresVotes = blocAutresVotesSeance(seance);
+  if (autresVotes) bloc.append(autresVotes);
   return bloc;
 }
 
-function blocDebat(debat) {
+function blocDebat(debat, estPasse, seanceAAutresVotes) {
   const element = creer("li", { classe: "debat" });
 
   // On n'affiche pas le type quand il répète l'intitulé (ex. « Questions au Gouvernement »).
@@ -89,5 +92,7 @@ function blocDebat(debat) {
       ]),
     );
   }
+  const votes = blocVotesDebat(debat, estPasse, seanceAAutresVotes);
+  if (votes) element.append(votes);
   return element;
 }

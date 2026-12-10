@@ -205,6 +205,96 @@ a:focus-visible, button:focus-visible {
 /* Petite flèche indiquant qu'un lien s'ouvre dans un nouvel onglet. */
 a[target="_blank"]::after { content: " ↗"; font-size: 0.85em; }
 
+/* ---------- Votes ---------- */
+.votes { margin-top: 10px; }
+
+.carte-vote {
+  background: var(--blanc);
+  border: 1px solid var(--gris-bordure);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+.entete-vote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.type-vote {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--gris-doux);
+}
+.titre-vote { margin: 6px 0 4px; }
+.decompte { margin: 0 0 6px; font-size: 0.95rem; }
+.lien-vote { margin: 6px 0 0; font-size: 0.95rem; }
+
+.badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eceef2;
+  color: var(--gris-texte);
+  white-space: nowrap;
+}
+.badge-adopte { background: #d9f0e3; color: #145c38; }
+.badge-rejete { background: #fbe1e1; color: #9b1c1c; }
+
+/* Barre de répartition des voix */
+.barre-vote {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #eceef2;
+}
+.part-pour { background: #2e8b57; }
+.part-contre { background: #c0392b; }
+.part-abstention { background: #a0a4ad; }
+
+/* Liste repliée des autres votes */
+.liste-votes summary {
+  cursor: pointer;
+  color: var(--bleu);
+  font-size: 0.95rem;
+  padding: 4px 0;
+}
+.liste-votes ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  max-height: 420px;
+  overflow-y: auto;      /* certaines séances comptent des centaines de votes */
+}
+.ligne-vote {
+  padding: 8px 0;
+  border-top: 1px solid var(--gris-bordure);
+  font-size: 0.92rem;
+}
+.ligne-vote .titre-vote { margin: 0; }
+.ligne-vote .decompte { color: var(--gris-doux); white-space: nowrap; }
+
+.consequence { margin: 6px 0 2px; font-weight: 600; }
+.barre-seuil { margin-bottom: 4px; }
+
+.vote-absent { margin: 8px 0 0; font-size: 0.92rem; }
+.explication { color: var(--gris-doux); font-size: 0.9rem; }
+
+.autres-votes-seance {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--fond);
+  border-radius: 6px;
+}
+.autres-votes-seance h4 { margin: 0; font-size: 1rem; }
+.autres-votes-seance .explication { margin: 2px 0 8px; }
+
 /* ---------- Pied de page ---------- */
 .pied {
   max-width: 1280px;

@@ -167,6 +167,9 @@ def _simplifier_scrutin(scrutin):
         "contre": en_nombre(decompte.get("contre")),
         "abstentions": en_nombre(decompte.get("abstentions")),
         "votants": en_nombre(synthese.get("nombreVotants")),
+        # Nombre de voix « pour » nécessaires (pour une motion de censure :
+        # la majorité absolue des députés, soit 289 quand les 577 sièges sont pourvus).
+        "voix_necessaires": en_nombre(synthese.get("nbrSuffragesRequis")),
         # Vrai quand le vote porte sur le texte entier (et pas un article ou un amendement).
         "sur_l_ensemble": _porte_sur_l_ensemble(titre),
         "lien": lien_scrutin(scrutin.get("legislature", LEGISLATURE), numero),
