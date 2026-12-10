@@ -173,13 +173,74 @@ def _simplifier_scrutin(scrutin):
         # Vrai quand le vote porte sur le texte entier (et pas un article ou un amendement).
         "sur_l_ensemble": _porte_sur_l_ensemble(titre),
         "lien": lien_scrutin(scrutin.get("legislature", LEGISLATURE), numero),
+        "groupes": _voix_par_groupe(scrutin),
     }
+
+
+# Code laissé par l'Assemblée quand le groupe d'une ligne de vote n'est pas renseigné.
+GROUPE_INCONNU = "PO0"
+
+
+def _voix_par_groupe(scrutin):
+    """
+    Voix de chaque groupe politique, sous forme compacte (pour garder des
+    fichiers légers) : une liste de lignes
+        [code du groupe, pour, contre, abstentions, nombre de membres]
+    Renvoie None si la répartition est absente ou si un groupe n'est pas
+    identifié dans les données : on n'essaie pas de deviner.
+    """
+    organe = (scrutin.get("ventilationVotes") or {}).get("organe") or {}
+    groupes = en_liste((organe.get("groupes") or {}).get("groupe"))
+    if not groupes:
+        return None
+
+    lignes = []
+    for groupe in groupes:
+        code = groupe.get("organeRef")
+        if not code or code == GROUPE_INCONNU:
+            return None
+        voix = (groupe.get("vote") or {}).get("decompteVoix") or {}
+        lignes.append([
+            code,
+            en_nombre(voix.get("pour")),
+            en_nombre(voix.get("contre")),
+            en_nombre(voix.get("abstentions")),
+            en_nombre(groupe.get("nombreMembresGroupe")),
+        ])
+    return lignes
 
 
 def _porte_sur_l_ensemble(titre):
     if not titre:
         return False
     return titre.lower().replace("’", "'").startswith("l'ensemble")
+
+
+# ---------------------------------------------------------------------------
+# Groupes politiques
+# ---------------------------------------------------------------------------
+
+def lire_groupes(chemin_organes_zip, codes_utilises):
+    """
+    Renvoie les groupes politiques utilisés dans les votes :
+        { code : {"sigle", "nom", "couleur", "debut", "fin"} }
+    Le fichier contient tous les organes (commissions, groupes d'amitié…) :
+    on ne lit que les groupes politiques (codeType « GP ») utiles.
+    """
+    groupes = {}
+    for contenu in lire_json_dans_zip(chemin_organes_zip, dossier="/organe/"):
+        organe = contenu["organe"]
+        if organe.get("codeType") != "GP" or organe["uid"] not in codes_utilises:
+            continue
+        periode = organe.get("viMoDe") or {}
+        groupes[organe["uid"]] = {
+            "sigle": organe.get("libelleAbrev"),
+            "nom": organe.get("libelle"),
+            "couleur": organe.get("couleurAssociee"),
+            "debut": periode.get("dateDebut"),
+            "fin": periode.get("dateFin"),
+        }
+    return groupes
 
 
 # ---------------------------------------------------------------------------
@@ -214,6 +275,11 @@ def rattacher_votes(seances, scrutins, remplacements):
         else:
             seance["autres_votes"].append(vote)
 
+        # Une fois le vote rangé, ces informations sont connues par son
+        # emplacement (sa séance, son débat) : on les retire pour alléger les fichiers.
+        for cle in ("seance", "dossier", "date"):
+            del vote[cle]
+
     return votes_sans_seance
 
 
@@ -235,6 +301,7 @@ def transformer(dossier_donnees_brutes):
     """
     Lit les archives de l'Assemblée et renvoie un dictionnaire :
     - "seances" : la liste des séances avec leurs débats et votes ;
+    - "groupes" : les groupes politiques (nom, sigle, couleur) ;
     - "controle" : quelques chiffres pour vérifier que tout s'est bien passé.
     """
     dossier = os.path.join(dossier_donnees_brutes, "assemblee")
@@ -242,9 +309,16 @@ def transformer(dossier_donnees_brutes):
     scrutins = lire_scrutins(os.path.join(dossier, "scrutins.zip"))
     votes_sans_seance = rattacher_votes(seances, scrutins, remplacements)
 
+    codes_utilises = {ligne[0] for vote in scrutins for ligne in (vote["groupes"] or [])}
+    groupes = lire_groupes(os.path.join(dossier, "organes.zip"), codes_utilises)
+
     return {
         "seances": seances,
+        "groupes": groupes,
         "controle": {
+            "groupes": len(groupes),
+            "groupes_sans_nom": sorted(codes_utilises - set(groupes)),
+            "votes_sans_repartition_par_groupe": sum(1 for v in scrutins if v["groupes"] is None),
             "seances": len(seances),
             "seances_recreees": len(remplacements),
             "debats": sum(len(s["debats"]) for s in seances),

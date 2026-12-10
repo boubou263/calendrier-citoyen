@@ -8,6 +8,7 @@ Programme principal de transformation des données.
 Il lit donnees_brutes/ et produit les fichiers lus par le site :
     site/donnees/meta.json                         informations générales
     site/donnees/assemblee/seances-AAAA-MM.json    séances d'un mois
+    site/donnees/assemblee/groupes.json            groupes politiques
 """
 
 import json
@@ -15,7 +16,7 @@ import os
 import sys
 
 from transformation import assemblee
-from transformation.ecriture import ecrire_meta, ecrire_seances_par_mois
+from transformation.ecriture import ecrire_groupes, ecrire_meta, ecrire_seances_par_mois
 
 DOSSIER_PROJET = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOSSIER_DONNEES_BRUTES = os.path.join(DOSSIER_PROJET, "donnees_brutes")
@@ -35,6 +36,7 @@ def main():
     mois = ecrire_seances_par_mois(
         resultat["seances"], os.path.join(DOSSIER_SORTIE, "assemblee")
     )
+    ecrire_groupes(os.path.join(DOSSIER_SORTIE, "assemblee", "groupes.json"), resultat["groupes"])
 
     ecrire_meta(
         os.path.join(DOSSIER_SORTIE, "meta.json"),

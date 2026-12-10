@@ -34,6 +34,12 @@ def ecrire_seances_par_mois(seances, dossier_sortie):
     return sorted(par_mois)
 
 
+def ecrire_groupes(chemin, groupes):
+    """Écrit la liste des groupes politiques (nom, sigle, couleur)."""
+    os.makedirs(os.path.dirname(chemin), exist_ok=True)
+    _ecrire_json(chemin, groupes, lisible=True)
+
+
 def ecrire_meta(chemin, sources):
     """
     Écrit meta.json : les informations générales affichées sur le site

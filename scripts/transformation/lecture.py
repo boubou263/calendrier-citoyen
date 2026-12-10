@@ -7,16 +7,19 @@ import json
 import zipfile
 
 
-def lire_json_dans_zip(chemin_zip):
+def lire_json_dans_zip(chemin_zip, dossier=None):
     """
     Parcourt une archive .zip et renvoie, un par un, le contenu de chaque
     fichier .json qu'elle contient (déjà converti en dictionnaire Python).
+
+    `dossier` (facultatif) limite la lecture aux fichiers dont le chemin
+    contient ce texte, par exemple "/organe/".
 
     On lit directement dans l'archive, sans la décompresser sur le disque.
     """
     with zipfile.ZipFile(chemin_zip) as archive:
         for nom in archive.namelist():
-            if nom.endswith(".json"):
+            if nom.endswith(".json") and (dossier is None or dossier in nom):
                 with archive.open(nom) as fichier:
                     yield json.load(fichier)
 

@@ -89,6 +89,12 @@ Proposition : pour chaque débat, **mettre en avant le vote sur l'ensemble du te
 
 ⚠️ **Limite à expliquer aux citoyens.** Beaucoup de textes sont adoptés **à main levée**, et ces votes ne laissent pas de trace dans ce fichier. Seuls les **scrutins publics** y figurent. Quand aucun vote n'est trouvé pour un débat passé, il faudra donc afficher « information non disponible » et ne pas en conclure qu'il n'y a pas eu de vote.
 
+### Vote par groupe politique (ajouté après l'étape 5)
+
+- Chaque scrutin contient `ventilationVotes.organe.groupes.groupe` : pour chaque groupe, son code (`organeRef`), son nombre de membres et ses voix (pour, contre, abstentions, non-votants).
+- Les **noms** des groupes ne sont pas dans ce fichier. On les trouve dans le fichier historique des députés et organes (`AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip`, ~14 Mo, dossier `/organe/`, `codeType` = « GP »). Il donne le nom, le sigle et une couleur officielle. Il contient aussi les groupes disparus, par exemple la première UDR (`PO847173`, de septembre 2024 à septembre 2025).
+- ⚠️ Pour 14 scrutins, l'Assemblée a mis le code `PO0` à la place du vrai groupe (par exemple le scrutin n° 501 du 2 décembre 2024). On affiche alors « Répartition par groupe : information non disponible », sans deviner.
+
 ## 4. Comment relier les deux
 
 ```

@@ -281,6 +281,62 @@ a[target="_blank"]::after { content: " ↗"; font-size: 0.85em; }
 .ligne-vote .decompte { color: var(--gris-doux); white-space: nowrap; }
 
 .consequence { margin: 6px 0 2px; font-weight: 600; }
+
+/* ---------- Vote des groupes politiques ---------- */
+.vote-groupes {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--gris-bordure);
+}
+.vote-groupes h5 { margin: 0 0 4px; font-size: 0.95rem; }
+.legende-groupes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  color: var(--gris-doux);
+}
+.carre {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+.part-absent { background: #e4e6eb; }
+.legende-groupes .part-absent { border: 1px solid #c4c8d0; }
+
+.liste-groupes { list-style: none; margin: 0; padding: 0; }
+.ligne-groupe { padding: 5px 0; }
+.entete-groupe {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  margin-bottom: 3px;
+}
+.nom-complet { color: var(--gris-doux); }
+.chiffres-groupe { color: var(--gris-doux); white-space: nowrap; }
+.pastille-groupe {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background: var(--gris-bordure);
+}
+.barre-groupe { height: 8px; background: #e4e6eb; }
+
+.groupes-replies summary {
+  cursor: pointer;
+  color: var(--bleu);
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+.groupes-replies .vote-groupes { border-top: none; margin-top: 4px; padding-top: 0; }
 .barre-seuil { margin-bottom: 4px; }
 
 .vote-absent { margin: 8px 0 0; font-size: 0.92rem; }

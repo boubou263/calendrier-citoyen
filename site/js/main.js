@@ -6,7 +6,8 @@
   pour pouvoir partager un lien vers une journée précise.
 */
 
-import { chargerMeta, chargerSeancesDuMois } from "./donnees.js";
+import { chargerGroupes, chargerMeta, chargerSeancesDuMois } from "./donnees.js";
+import { definirGroupes } from "./groupes.js";
 import { afficherCalendrier } from "./calendrier.js";
 import { afficherJour } from "./jour.js";
 import { afficherPiedDePage } from "./pied-de-page.js";
@@ -32,7 +33,8 @@ const etat = {
 
 async function demarrer() {
   try {
-    const meta = await chargerMeta();
+    const [meta, groupes] = await Promise.all([chargerMeta(), chargerGroupes()]);
+    definirGroupes(groupes);
     afficherPiedDePage(elements.piedDePage, meta);
     etat.moisDisponibles = meta.sources.assemblee.mois_disponibles;
 

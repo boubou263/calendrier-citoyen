@@ -10,6 +10,7 @@
 */
 
 import { creer, lienOfficiel, NON_DISPONIBLE } from "./outils.js";
+import { blocGroupes, blocGroupesReplie } from "./groupes.js";
 
 /** Vrai pour un vote sur le texte entier ou une motion de censure. */
 function estPrincipal(vote) {
@@ -104,6 +105,7 @@ function carteVote(vote) {
     ]),
     creer("p", { classe: "titre-vote", texte: majuscule(vote.titre) }),
     ...(estMotion ? detailMotion(vote) : [decompte(vote), barreDecompte(vote)]),
+    blocGroupes(vote),
     creer("p", { classe: "lien-vote" }, [
       lienOfficiel(vote.lien, `Détail du vote n° ${vote.numero}`),
     ]),
@@ -158,6 +160,7 @@ function ligneVote(vote) {
     decompte(vote, true),
     " ",
     lienOfficiel(vote.lien, `n° ${vote.numero}`),
+    blocGroupesReplie(vote),
   ]);
 }
 

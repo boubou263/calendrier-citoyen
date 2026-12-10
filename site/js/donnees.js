@@ -11,6 +11,11 @@ export async function chargerMeta() {
   return chargerJson(`${DOSSIER}/meta.json`);
 }
 
+/** Charge les groupes politiques : { code : { sigle, nom, couleur, … } } */
+export async function chargerGroupes() {
+  return chargerJson(`${DOSSIER}/assemblee/groupes.json`);
+}
+
 /**
  * Charge les séances de l'Assemblée pour un mois (« 2026-12 »).
  * Renvoie une liste vide si ce mois n'a aucune séance.

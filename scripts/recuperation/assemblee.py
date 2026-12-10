@@ -32,6 +32,12 @@ FICHIERS = {
     "agenda": f"{ADRESSE_BASE}/vp/reunions/Agenda.json.zip",
     # Scrutins : résultat de chaque vote public.
     "scrutins": f"{ADRESSE_BASE}/loi/scrutins/Scrutins.json.zip",
+    # Députés, mandats et organes (dont les groupes politiques), historique
+    # complet : il contient aussi les groupes dissous ou recréés.
+    "organes": (
+        f"{ADRESSE_BASE}/amo/tous_acteurs_mandats_organes_xi_legislature/"
+        "AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip"
+    ),
 }
 
 
