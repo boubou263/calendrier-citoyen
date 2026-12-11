@@ -34,6 +34,30 @@ export async function chargerTextes() {
   return chargerJson(`${DOSSIER}/assemblee/textes.json`);
 }
 
+/** Charge la liste de tous les députés (page « Députés »). */
+export async function chargerDeputes() {
+  return chargerJson(`${DOSSIER}/assemblee/deputes.json`);
+}
+
+/** Charge un député et tous ses votes, rangés par mois. */
+export async function chargerDepute(identifiant) {
+  return chargerJson(`${DOSSIER}/assemblee/deputes/${identifiant}.json`);
+}
+
+/** Charge les votes sur un texte entier et les motions de censure : { numéro : scrutin } */
+export async function chargerScrutinsPrincipaux() {
+  return chargerJson(`${DOSSIER}/assemblee/scrutins-principaux.json`);
+}
+
+/** Charge le titre, la date et le résultat des scrutins d'un mois, une seule fois. */
+const scrutinsEnMemoire = new Map();
+export async function chargerScrutinsDuMois(mois) {
+  if (!scrutinsEnMemoire.has(mois)) {
+    scrutinsEnMemoire.set(mois, await chargerJson(`${DOSSIER}/assemblee/scrutins/${mois}.json`));
+  }
+  return scrutinsEnMemoire.get(mois);
+}
+
 /** Charge le parcours d'un texte (un petit fichier par texte), une seule fois. */
 const parcoursEnMemoire = new Map();
 export async function chargerParcours(identifiantDossier) {

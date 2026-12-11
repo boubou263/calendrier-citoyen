@@ -148,7 +148,7 @@ function ligneVote(vote) {
   ]);
 }
 
-function badgeResultat(resultat) {
+export function badgeResultat(resultat) {
   if (resultat === "adopté") return creer("span", { classe: "badge badge-adopte", texte: "Adopté" });
   if (resultat === "rejeté") return creer("span", { classe: "badge badge-rejete", texte: "Rejeté" });
   return creer("span", { classe: "badge", texte: `Résultat : ${NON_DISPONIBLE}` });
@@ -182,7 +182,7 @@ function barreDecompte(vote) {
 }
 
 /** Met une majuscule au début : « l'ensemble… » → « L'ensemble… » */
-function majuscule(texte) {
+export function majuscule(texte) {
   if (!texte) return `Intitulé : ${NON_DISPONIBLE}`;
   return texte.charAt(0).toUpperCase() + texte.slice(1);
 }

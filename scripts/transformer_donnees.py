@@ -11,15 +11,18 @@ Il lit donnees_brutes/ et produit les fichiers lus par le site :
     site/donnees/assemblee/groupes.json            groupes politiques de l'Assemblée
     site/donnees/assemblee/parcours/<texte>.json   parcours, débats et votes d'un texte de loi
     site/donnees/assemblee/textes.json             liste de tous les textes (page « Tous les textes »)
+    site/donnees/assemblee/deputes.json            liste des députés (page « Députés »)
+    site/donnees/assemblee/deputes/<député>.json   un député et tous ses votes
+    site/donnees/assemblee/scrutins/AAAA-MM.json   titre et résultat des scrutins d'un mois
 """
 
 import json
 import os
 import sys
 
-from transformation import assemblee, conseil_ministres, senat, textes
+from transformation import assemblee, conseil_ministres, deputes, senat, textes
 from transformation.ecriture import (
-    ecrire_groupes, ecrire_index_textes, ecrire_meta, ecrire_parcours, ecrire_seances_par_mois,
+    ecrire_deputes, ecrire_groupes, ecrire_index_textes, ecrire_meta, ecrire_parcours, ecrire_seances_par_mois,
 )
 
 DOSSIER_PROJET = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -106,10 +109,16 @@ def main():
     # Page « texte » : journées de débat et votes sur l'ensemble de chaque texte.
     controle.update(textes.enrichir_parcours(seances, parcours))
 
+    # Page « Députés » : chaque député et ses votes, nom par nom.
+    print("Lecture des votes de chaque député...")
+    resultat_deputes = deputes.transformer(DOSSIER_DONNEES_BRUTES, set(parcours))
+    controle.update(resultat_deputes["controle"])
+
     mois = ecrire_seances_par_mois(seances, os.path.join(DOSSIER_SORTIE, "assemblee"))
     ecrire_groupes(os.path.join(DOSSIER_SORTIE, "assemblee", "groupes.json"), resultat["groupes"])
     ecrire_parcours(os.path.join(DOSSIER_SORTIE, "assemblee", "parcours"), parcours)
     ecrire_index_textes(os.path.join(DOSSIER_SORTIE, "assemblee", "textes.json"), textes.index_des_textes(parcours))
+    ecrire_deputes(os.path.join(DOSSIER_SORTIE, "assemblee"), resultat_deputes)
     ecrire_meta(os.path.join(DOSSIER_SORTIE, "meta.json"), sources=sources, mois_disponibles=mois)
 
     print("Chiffres de contrôle :")

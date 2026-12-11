@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Député | Calendrier citoyen des débats</title>
+  <meta name="description" content="Les votes d'un député de l'Assemblée nationale, scrutin par scrutin.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="lien-evitement" href="#fiche-depute">Aller aux votes du député</a>
+
+  <header class="entete">
+    <h1><a class="lien-accueil" href="index.html">Calendrier citoyen des débats</a></h1>
+    <p class="sous-titre">Les séances publiques de l'Assemblée nationale et du Sénat, et les Conseils des ministres, jour par jour.</p>
+    <!-- Les rubriques du site -->
+    <nav class="onglets" aria-label="Rubriques du site">
+      <a class="onglet" href="index.html">Calendrier</a>
+      <a class="onglet" href="textes.html">Tous les textes</a>
+      <a class="onglet" href="deputes.html">Députés</a>
+    </nav>
+  </header>
+
+  <!-- Contenu rempli par js/depute.js à partir de donnees/assemblee/deputes/<identifiant>.json -->
+  <main class="contenu-texte">
+    <article id="fiche-depute" class="bloc-texte" tabindex="-1">
+      <p>Chargement…</p>
+    </article>
+  </main>
+
+  <footer class="pied" id="pied-de-page">
+    <p>Chargement des informations sur la source…</p>
+  </footer>
+
+  <script type="module" src="js/depute.js"></script>
+</body>
+</html>

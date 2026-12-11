@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Députés | Calendrier citoyen des débats</title>
+  <meta name="description" content="Les députés de l'Assemblée nationale et leurs votes, scrutin par scrutin.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="lien-evitement" href="#liste-deputes">Aller à la liste des députés</a>
+
+  <header class="entete">
+    <h1><a class="lien-accueil" href="index.html">Calendrier citoyen des débats</a></h1>
+    <p class="sous-titre">Les séances publiques de l'Assemblée nationale et du Sénat, et les Conseils des ministres, jour par jour.</p>
+    <!-- Les rubriques du site -->
+    <nav class="onglets" aria-label="Rubriques du site">
+      <a class="onglet" href="index.html">Calendrier</a>
+      <a class="onglet" href="textes.html">Tous les textes</a>
+      <a class="onglet" href="deputes.html" aria-current="page">Députés</a>
+    </nav>
+  </header>
+
+  <!-- Contenu rempli par js/liste-deputes.js à partir de donnees/assemblee/deputes.json -->
+  <main class="contenu-texte">
+    <section class="bloc-texte" aria-labelledby="titre-deputes">
+      <h2 id="titre-deputes" class="titre-texte">Députés</h2>
+      <form class="recherche-textes" role="search" onsubmit="return false">
+        <label for="champ-recherche">Nom ou département</label>
+        <input type="search" id="champ-recherche" autocomplete="off" placeholder="ex. Dupont, Vaucluse, 84">
+        <label class="case-promulgues"><input type="checkbox" id="anciens-deputes"> Anciens députés aussi</label>
+      </form>
+      <p id="nombre-deputes" class="nombre-textes" aria-live="polite"></p>
+      <ul id="liste-deputes" class="liste-textes" tabindex="-1">
+        <li>Chargement…</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="pied" id="pied-de-page">
+    <p>Chargement des informations sur la source…</p>
+  </footer>
+
+  <script type="module" src="js/liste-deputes.js"></script>
+</body>
+</html>

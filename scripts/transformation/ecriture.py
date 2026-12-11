@@ -53,6 +53,37 @@ def ecrire_index_textes(chemin, index):
     _ecrire_json(chemin, index)
 
 
+def ecrire_deputes(dossier_sortie, deputes):
+    """
+    Écrit les fichiers de la page « Députés » dans `dossier_sortie` :
+    - deputes.json : la liste courte de tous les députés ;
+    - deputes/<identifiant>.json : un député et tous ses votes, par mois ;
+    - scrutins/<AAAA-MM>.json : titre, date et résultat des scrutins du mois ;
+    - scrutins-principaux.json : votes sur un texte entier et motions de censure.
+    Les anciens fichiers sont supprimés d'abord.
+    """
+    champs_liste = ("id", "civilite", "prenom", "nom", "nom_tri", "departement",
+                    "num_departement", "circonscription", "groupe", "en_fonction")
+    liste = []
+    for depute in deputes["liste"]:
+        courte = {champ: depute[champ] for champ in champs_liste}
+        courte["fin"] = depute["mandats"][-1]["fin"]
+        liste.append(courte)
+    _ecrire_json(os.path.join(dossier_sortie, "deputes.json"), liste)
+
+    for sous_dossier in ("deputes", "scrutins"):
+        os.makedirs(os.path.join(dossier_sortie, sous_dossier), exist_ok=True)
+        for ancien in glob.glob(os.path.join(dossier_sortie, sous_dossier, "*.json")):
+            os.remove(ancien)
+
+    for depute in deputes["liste"]:
+        contenu = {**depute, "votes": deputes["votes"].get(depute["id"], {})}
+        _ecrire_json(os.path.join(dossier_sortie, "deputes", f"{depute['id']}.json"), contenu)
+    for mois, scrutins in deputes["catalogue"].items():
+        _ecrire_json(os.path.join(dossier_sortie, "scrutins", f"{mois}.json"), scrutins)
+    _ecrire_json(os.path.join(dossier_sortie, "scrutins-principaux.json"), deputes["principaux"])
+
+
 def ecrire_groupes(chemin, groupes):
     """Écrit la liste des groupes politiques (nom, sigle, couleur)."""
     os.makedirs(os.path.dirname(chemin), exist_ok=True)

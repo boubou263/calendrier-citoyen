@@ -25,3 +25,14 @@ Aucun nouveau téléchargement n'est nécessaire.
 - Détail d'un scrutin : lien déjà utilisé par le site (`/dyn/17/scrutins/<numéro>`), qui donne aussi la liste nominative.
 - Il n'existe pas de page officielle « tous les votes d'un député » à une adresse stable (`/dyn/deputes/<id>/votes` renvoie une erreur 404).
 - On n'affiche pas de photo : les photos des députés ne sont pas dans les données ouvertes.
+
+## Réalisation
+
+- `scripts/transformation/deputes.py` produit :
+  - `deputes.json` : les 658 députés (574 en fonction), avec circonscription et groupe ;
+  - `deputes/<identifiant>.json` : un député et tous ses votes, par mois (de 2 à 135 Ko) ;
+  - `scrutins/<AAAA-MM>.json` : titre, date et résultat des scrutins du mois, chargés à l'ouverture d'un mois ;
+  - `scrutins-principaux.json` : les 280 votes sur un texte entier et motions de censure.
+- Contrôle : pour chaque scrutin, la liste nominative donne exactement le même nombre de pour, contre et abstentions que le décompte officiel (0 écart).
+- Vérifié sur assemblee-nationale.fr : scrutin 10227 (Mme Auzanot : abstention), scrutin 10382 (Mme Auzanot : pour ; M. Guedj : pour, avec une mise au point « s'abstenir »).
+- Pas de taux de présence : une absence à un scrutin ne dit pas pourquoi le député était absent.
