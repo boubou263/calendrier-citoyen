@@ -54,7 +54,7 @@ function afficherTexte(texte) {
   document.title = `${texte.titre} | Calendrier citoyen des débats`;
 
   fiche.replaceChildren(
-    creer("p", {}, [creer("a", { classe: "retour", texte: "‹ Retour au calendrier", attributs: { href: "index.html" } })]),
+    creer("p", {}, [creer("a", { classe: "retour", texte: "‹ Retour à tous les textes", attributs: { href: "textes.html" } })]),
     creer("h2", { classe: "titre-texte", texte: texte.titre || `Titre : ${NON_DISPONIBLE}` }),
     creer("p", { classe: "lien-dossier" }, [
       texte.lien_assemblee ? lienOfficiel(texte.lien_assemblee, "Dossier à l'Assemblée nationale") : null,
