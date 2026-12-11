@@ -47,6 +47,12 @@ def ecrire_parcours(dossier_sortie, parcours):
         _ecrire_json(os.path.join(dossier_sortie, f"{uid}.json"), contenu)
 
 
+def ecrire_index_textes(chemin, index):
+    """Écrit la liste de tous les textes (page « Tous les textes »)."""
+    os.makedirs(os.path.dirname(chemin), exist_ok=True)
+    _ecrire_json(chemin, index)
+
+
 def ecrire_groupes(chemin, groupes):
     """Écrit la liste des groupes politiques (nom, sigle, couleur)."""
     os.makedirs(os.path.dirname(chemin), exist_ok=True)

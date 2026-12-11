@@ -10,6 +10,7 @@ Il lit donnees_brutes/ et produit les fichiers lus par le site :
     site/donnees/assemblee/seances-AAAA-MM.json    séances d'un mois (Assemblée, Sénat, Conseil des ministres)
     site/donnees/assemblee/groupes.json            groupes politiques de l'Assemblée
     site/donnees/assemblee/parcours/<texte>.json   parcours, débats et votes d'un texte de loi
+    site/donnees/assemblee/textes.json             liste de tous les textes (page « Tous les textes »)
 """
 
 import json
@@ -18,7 +19,7 @@ import sys
 
 from transformation import assemblee, conseil_ministres, senat, textes
 from transformation.ecriture import (
-    ecrire_groupes, ecrire_meta, ecrire_parcours, ecrire_seances_par_mois,
+    ecrire_groupes, ecrire_index_textes, ecrire_meta, ecrire_parcours, ecrire_seances_par_mois,
 )
 
 DOSSIER_PROJET = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -108,6 +109,7 @@ def main():
     mois = ecrire_seances_par_mois(seances, os.path.join(DOSSIER_SORTIE, "assemblee"))
     ecrire_groupes(os.path.join(DOSSIER_SORTIE, "assemblee", "groupes.json"), resultat["groupes"])
     ecrire_parcours(os.path.join(DOSSIER_SORTIE, "assemblee", "parcours"), parcours)
+    ecrire_index_textes(os.path.join(DOSSIER_SORTIE, "assemblee", "textes.json"), textes.index_des_textes(parcours))
     ecrire_meta(os.path.join(DOSSIER_SORTIE, "meta.json"), sources=sources, mois_disponibles=mois)
 
     print("Chiffres de contrôle :")

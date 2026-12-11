@@ -547,3 +547,41 @@ a[target="_blank"]::after { content: " ↗"; content: " ↗" / ""; font-size: 0.
   .bloc-texte { padding: 16px; }
 }
 .lien-page-texte { margin: 6px 0 0; font-weight: 600; }
+
+/* ---------- Page « Tous les textes » ---------- */
+
+.recherche-textes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 8px 0 4px; }
+.recherche-textes label[for="champ-recherche"] { font-weight: 600; }
+.recherche-textes input[type="search"] {
+  flex: 1 1 320px;
+  padding: 8px 10px;
+  font: inherit;
+  border: 1px solid var(--gris-doux);
+  border-radius: var(--arrondi);
+}
+.case-promulgues { cursor: pointer; white-space: nowrap; }
+.case-promulgues input { accent-color: var(--bleu); width: 1.05em; height: 1.05em; vertical-align: -2px; }
+.nombre-textes { margin: 8px 0; color: var(--gris-doux); font-size: 0.95rem; }
+.liste-textes { list-style: none; margin: 0; padding: 0; }
+.ligne-texte { padding: 10px 0; border-top: 1px solid var(--gris-bordure); }
+.titre-ligne-texte { font-weight: 600; }
+.details-ligne-texte { margin: 4px 0 0; font-size: 0.92rem; color: var(--gris-doux); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.promulgue { color: var(--vert); font-weight: 600; }
+.debat-a-venir { font-weight: 600; color: var(--gris-texte); }
+.aucun-texte { padding: 10px 0; }
+
+/* ---------- Onglets : Calendrier / Tous les textes ---------- */
+
+.onglets { display: flex; gap: 4px; margin-top: 14px; flex-wrap: wrap; }
+.onglet {
+  padding: 6px 14px;
+  border-radius: var(--arrondi) var(--arrondi) 0 0;
+  color: var(--blanc);
+  text-decoration: none;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.14);
+}
+.onglet:hover { text-decoration: underline; }
+/* Onglet de la page affichée : fond blanc, comme le contenu en dessous. */
+.onglet[aria-current="page"] { background: var(--blanc); color: var(--bleu); }
+.entete:has(.onglets) { padding-bottom: 0; }

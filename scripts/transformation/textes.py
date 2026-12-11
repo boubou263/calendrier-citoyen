@@ -48,3 +48,41 @@ def enrichir_parcours(seances, parcours):
         "textes_avec_debats": textes_avec_debats,
         "textes_avec_vote_sur_l_ensemble": textes_avec_votes,
     }
+
+
+def index_des_textes(parcours):
+    """
+    Liste courte de tous les textes, pour la page « Tous les textes » :
+    identifiant, titre, dernière étape connue, date de promulgation éventuelle.
+    Triée du texte le plus récemment actif au plus ancien.
+    """
+    index = []
+    for uid, contenu in parcours.items():
+        etapes = contenu.get("etapes", [])
+        # Dernière étape qui porte une date (décision, ou à défaut dépôt).
+        datees = [e for e in etapes if e.get("date") or e.get("depot")]
+        derniere = datees[-1] if datees else None
+        promulgation = next((e for e in etapes if e.get("etape") == "Promulgation" and e.get("date")), None)
+
+        dates_activite = [e.get("date") or e.get("depot") for e in datees]
+        dates_activite += [d["date"] for d in contenu.get("debats", [])]
+        index.append({
+            "id": uid,
+            "titre": contenu.get("titre"),
+            "derniere_activite": max(dates_activite) if dates_activite else None,
+            "derniere_etape": {
+                "date": derniere.get("date") or derniere.get("depot"),
+                "depot_seulement": not derniere.get("date"),
+                "chambre": derniere.get("chambre"),
+                "etape": derniere.get("etape"),
+                "resultat": derniere.get("resultat"),
+            } if derniere else None,
+            "promulgation": promulgation["date"] if promulgation else None,
+            # Dernière journée de débat (elle peut être à venir : ordre du jour).
+            "dernier_debat": max(
+                ({"date": d["date"], "chambre": d["chambre"]} for d in contenu.get("debats", [])),
+                key=lambda d: d["date"], default=None,
+            ),
+        })
+    index.sort(key=lambda t: (t["derniere_activite"] or "", t["id"]), reverse=True)
+    return index

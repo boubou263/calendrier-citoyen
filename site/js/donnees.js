@@ -29,6 +29,11 @@ export async function chargerSeancesDuMois(mois, moisDisponibles) {
   return memoire.get(mois);
 }
 
+/** Charge la liste de tous les textes (page « Tous les textes »). */
+export async function chargerTextes() {
+  return chargerJson(`${DOSSIER}/assemblee/textes.json`);
+}
+
 /** Charge le parcours d'un texte (un petit fichier par texte), une seule fois. */
 const parcoursEnMemoire = new Map();
 export async function chargerParcours(identifiantDossier) {

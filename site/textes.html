@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tous les textes | Calendrier citoyen des débats</title>
+  <meta name="description" content="Tous les textes de loi débattus au Parlement, avec leur dernière étape et une recherche par mot.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="lien-evitement" href="#liste-textes">Aller à la liste des textes</a>
+
+  <header class="entete">
+    <h1><a class="lien-accueil" href="index.html">Calendrier citoyen des débats</a></h1>
+    <p class="sous-titre">Les séances publiques de l'Assemblée nationale et du Sénat, et les Conseils des ministres, jour par jour.</p>
+    <!-- Les deux rubriques du site -->
+    <nav class="onglets" aria-label="Rubriques du site">
+      <a class="onglet" href="index.html">Calendrier</a>
+      <a class="onglet" href="textes.html" aria-current="page">Tous les textes</a>
+    </nav>
+  </header>
+
+  <!-- Contenu rempli par js/liste-textes.js à partir de donnees/assemblee/textes.json -->
+  <main class="contenu-texte">
+    <section class="bloc-texte" aria-labelledby="titre-textes">
+      <h2 id="titre-textes" class="titre-texte">Tous les textes</h2>
+      <form class="recherche-textes" role="search" onsubmit="return false">
+        <label for="champ-recherche">Rechercher un texte</label>
+        <input type="search" id="champ-recherche" autocomplete="off" placeholder="ex. logement, fin de vie, budget">
+        <label class="case-promulgues"><input type="checkbox" id="promulgues-seulement"> Lois promulguées seulement</label>
+      </form>
+      <p id="nombre-textes" class="nombre-textes" aria-live="polite"></p>
+      <ul id="liste-textes" class="liste-textes" tabindex="-1">
+        <li>Chargement…</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="pied" id="pied-de-page">
+    <p>Chargement des informations sur la source…</p>
+  </footer>
+
+  <script type="module" src="js/liste-textes.js"></script>
+</body>
+</html>
