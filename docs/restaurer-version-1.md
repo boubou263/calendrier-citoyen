@@ -62,6 +62,7 @@ Chaque grande version du site porte une étiquette :
 | `v1` | Assemblée nationale seule (calendrier, votes, votes par groupe) |
 | `v2` | Assemblée nationale et Sénat complet (séances, ordre du jour, scrutins du Sénat, parcours des textes) |
 | `v3` | Assemblée nationale, Sénat et Conseil des ministres |
+| `v4` | Avec en plus une page par texte de loi (parcours, votes, journées de débat) |
 
 Pour revenir à une version, on utilise la même méthode que pour la version 1 (cas 3), en remplaçant `v1` par l'étiquette voulue, par exemple :
 
