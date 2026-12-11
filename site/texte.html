@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Texte de loi | Calendrier citoyen des débats</title>
+  <meta name="description" content="Le parcours d'un texte de loi au Parlement : étapes, votes et journées de débat, avec les liens vers les sites officiels.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="lien-evitement" href="#fiche-texte">Aller au contenu</a>
+
+  <header class="entete">
+    <h1><a class="lien-accueil" href="index.html">Calendrier citoyen des débats</a></h1>
+    <p class="sous-titre">Les séances publiques de l'Assemblée nationale et du Sénat, et les Conseils des ministres, jour par jour.</p>
+  </header>
+
+  <!-- Contenu rempli par js/texte.js à partir de donnees/assemblee/parcours/<identifiant>.json -->
+  <main class="contenu-texte">
+    <article id="fiche-texte" class="bloc-texte" tabindex="-1">
+      <p>Chargement…</p>
+    </article>
+  </main>
+
+  <footer class="pied" id="pied-de-page">
+    <p>Chargement des informations sur la source…</p>
+  </footer>
+
+  <script type="module" src="js/texte.js"></script>
+</body>
+</html>

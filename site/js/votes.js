@@ -84,7 +84,7 @@ function blocVotes(votes, precision) {
 }
 
 /** Carte mise en avant pour un vote principal. */
-function carteVote(vote) {
+export function carteVote(vote) {
   const estMotion = vote.type === "motion de censure";
   return creer("div", { classe: "carte-vote" }, [
     creer("div", { classe: "entete-vote" }, [

@@ -510,3 +510,40 @@ a[target="_blank"]::after { content: " ↗"; content: " ↗" / ""; font-size: 0.
 .seance-conseil { border-left: 4px solid var(--conseil); padding-left: 12px; }
 .sujets-conseil { margin: 4px 0 0; padding-left: 1.2em; }
 .sujets-conseil .intitule { margin: 2px 0; }
+
+/* ---------- Page d'un texte de loi ---------- */
+
+.lien-accueil { color: inherit; text-decoration: none; }
+.lien-accueil:hover { text-decoration: underline; }
+
+.contenu-texte {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 40px;
+}
+.bloc-texte {
+  background: var(--blanc);
+  border: 1px solid var(--gris-bordure);
+  border-radius: var(--arrondi);
+  padding: 20px 24px;
+}
+.retour { font-size: 0.95rem; }
+.titre-texte { margin: 4px 0 8px; font-size: 1.4rem; }
+.partie-texte { margin-top: 24px; }
+.partie-texte h3 {
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--gris-bordure);
+  font-size: 1.1rem;
+}
+.vote-texte + .vote-texte { margin-top: 16px; }
+.quand-vote { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.journees-debat { margin: 0; padding-left: 1.2em; }
+.journees-debat li { margin: 4px 0; }
+.journee-senat::marker { color: var(--senat); }
+
+@media (max-width: 900px) {
+  .contenu-texte { padding: 16px; }
+  .bloc-texte { padding: 16px; }
+}
+.lien-page-texte { margin: 6px 0 0; font-weight: 600; }

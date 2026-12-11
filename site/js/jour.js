@@ -135,7 +135,13 @@ function blocDebat(debat, auSenat, estPasse, seanceAAutresVotes) {
     if (votes) element.append(votes);
   }
 
-  if (debat.parcours) element.append(blocParcours(debat.dossier));
+  if (debat.parcours) {
+    // Page du texte (sur ce site) : parcours, votes et journées de débat réunis.
+    element.append(creer("p", { classe: "lien-page-texte" }, [
+      creer("a", { texte: "Page du texte", attributs: { href: `texte.html?id=${encodeURIComponent(debat.dossier)}` } }),
+    ]));
+    element.append(blocParcours(debat.dossier));
+  }
   return element;
 }
 

@@ -35,7 +35,7 @@ export function blocParcours(identifiantDossier) {
   return bloc;
 }
 
-function listeEtapes(etapes) {
+export function listeEtapes(etapes) {
   return creer("ol", { classe: "etapes" }, etapes.map(ligneEtape));
 }
 

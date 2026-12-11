@@ -9,14 +9,14 @@ Il lit donnees_brutes/ et produit les fichiers lus par le site :
     site/donnees/meta.json                         informations générales
     site/donnees/assemblee/seances-AAAA-MM.json    séances d'un mois (Assemblée, Sénat, Conseil des ministres)
     site/donnees/assemblee/groupes.json            groupes politiques de l'Assemblée
-    site/donnees/assemblee/parcours/<texte>.json   parcours d'un texte de loi
+    site/donnees/assemblee/parcours/<texte>.json   parcours, débats et votes d'un texte de loi
 """
 
 import json
 import os
 import sys
 
-from transformation import assemblee, conseil_ministres, senat
+from transformation import assemblee, conseil_ministres, senat, textes
 from transformation.ecriture import (
     ecrire_groupes, ecrire_meta, ecrire_parcours, ecrire_seances_par_mois,
 )
@@ -101,6 +101,9 @@ def main():
             "site": "https://www.elysee.fr",
             "date_recuperation": suivi_conseil["date_recuperation"],
         }
+
+    # Page « texte » : journées de débat et votes sur l'ensemble de chaque texte.
+    controle.update(textes.enrichir_parcours(seances, parcours))
 
     mois = ecrire_seances_par_mois(seances, os.path.join(DOSSIER_SORTIE, "assemblee"))
     ecrire_groupes(os.path.join(DOSSIER_SORTIE, "assemblee", "groupes.json"), resultat["groupes"])
