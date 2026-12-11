@@ -52,3 +52,11 @@ git push
 Quelques minutes après le `git push`, GitHub republie automatiquement le site dans sa version 1, avec les données du jour.
 
 *Méthode testée le 11 décembre 2026 sur une copie du projet : après restauration, les fichiers étaient strictement identiques à la version 1.*
+
+## Revenir à la version 2
+
+La version 2 (Assemblée nationale, séances du Sénat publiées par l'Assemblée, parcours des textes), en ligne jusqu'au 11 décembre 2026, porte l'étiquette **`v2`**. On y revient de la même façon que pour la version 1, en remplaçant `v1` par `v2` dans les commandes du cas 3 :
+
+```powershell
+git read-tree -u --reset v2
+```
