@@ -59,7 +59,8 @@ def ecrire_deputes(dossier_sortie, deputes):
     - deputes.json : la liste courte de tous les députés ;
     - deputes/<identifiant>.json : un député et tous ses votes, par mois ;
     - scrutins/<AAAA-MM>.json : titre, date et résultat des scrutins du mois ;
-    - scrutins-principaux.json : votes sur un texte entier et motions de censure.
+    - scrutins-principaux.json : votes sur un texte entier et motions de censure ;
+    - votes/<numéro>.json : le vote de chaque député pour un scrutin, groupe par groupe.
     Les anciens fichiers sont supprimés d'abord.
     """
     champs_liste = ("id", "civilite", "prenom", "nom", "nom_tri", "departement",
@@ -71,7 +72,7 @@ def ecrire_deputes(dossier_sortie, deputes):
         liste.append(courte)
     _ecrire_json(os.path.join(dossier_sortie, "deputes.json"), liste)
 
-    for sous_dossier in ("deputes", "scrutins"):
+    for sous_dossier in ("deputes", "scrutins", "votes"):
         os.makedirs(os.path.join(dossier_sortie, sous_dossier), exist_ok=True)
         for ancien in glob.glob(os.path.join(dossier_sortie, sous_dossier, "*.json")):
             os.remove(ancien)
@@ -82,6 +83,8 @@ def ecrire_deputes(dossier_sortie, deputes):
     for mois, scrutins in deputes["catalogue"].items():
         _ecrire_json(os.path.join(dossier_sortie, "scrutins", f"{mois}.json"), scrutins)
     _ecrire_json(os.path.join(dossier_sortie, "scrutins-principaux.json"), deputes["principaux"])
+    for numero, detail in deputes["details"].items():
+        _ecrire_json(os.path.join(dossier_sortie, "votes", f"{numero}.json"), detail)
 
 
 def ecrire_groupes(chemin, groupes):

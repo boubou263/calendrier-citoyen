@@ -49,6 +49,11 @@ export async function chargerScrutinsPrincipaux() {
   return chargerJson(`${DOSSIER}/assemblee/scrutins-principaux.json`);
 }
 
+/** Charge le vote de chaque député pour un scrutin (groupe par groupe). */
+export async function chargerVote(numero) {
+  return chargerJson(`${DOSSIER}/assemblee/votes/${numero}.json`);
+}
+
 /** Charge le titre, la date et le résultat des scrutins d'un mois, une seule fois. */
 const scrutinsEnMemoire = new Map();
 export async function chargerScrutinsDuMois(mois) {

@@ -197,6 +197,7 @@ function ligneScrutin(scrutin, vote) {
       precisions.length ? creer("span", { classe: "precision-depute", texte: precisions.join(" · ") }) : null,
       creer("span", {}, [creer("span", { classe: "pour-lecteur-ecran", texte: "Résultat du vote : " }), badgeResultat(scrutin.resultat)]),
       scrutin.lien ? lienOfficiel(scrutin.lien, `Scrutin n° ${scrutin.numero}`) : null,
+      creer("a", { texte: "Vote de chaque député", attributs: { href: `scrutin.html?n=${encodeURIComponent(scrutin.numero)}` } }),
       scrutin.page_texte
         ? creer("a", { texte: "Page du texte", attributs: { href: `texte.html?id=${encodeURIComponent(scrutin.page_texte)}` } })
         : null,

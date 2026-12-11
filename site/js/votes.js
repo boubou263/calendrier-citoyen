@@ -99,6 +99,18 @@ export function carteVote(vote) {
         ? `Voir le scrutin n° ${vote.numero} sur le site du Sénat`
         : `Détail du vote n° ${vote.numero}`),
     ]),
+    lienVoteDeputes(vote),
+  ]);
+}
+
+/**
+ * Lien vers la page du site qui montre le vote de chaque député
+ * (Assemblée nationale seulement : la liste nom par nom du Sénat n'est pas lue).
+ */
+export function lienVoteDeputes(vote, balise = "p") {
+  if (vote.chambre === "senat" || !vote.numero) return null;
+  return creer(balise, { classe: "lien-vote-deputes" }, [
+    creer("a", { texte: "Vote de chaque député", attributs: { href: `scrutin.html?n=${encodeURIComponent(vote.numero)}` } }),
   ]);
 }
 
@@ -144,6 +156,7 @@ function ligneVote(vote) {
     decompte(vote, true),
     " ",
     lienOfficiel(vote.lien, vote.chambre === "senat" ? `n° ${vote.numero} (site du Sénat)` : `n° ${vote.numero}`),
+    lienVoteDeputes(vote, "span"),
     blocGroupesReplie(vote),
   ]);
 }

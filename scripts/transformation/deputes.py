@@ -116,10 +116,11 @@ def lire_votes_nominatifs(chemin_scrutins_zip):
       (mise_au_point, seulement s'il y en a une : la position que le député
       dit avoir voulu prendre) ;
     - catalogue : { "AAAA-MM" : { numéro : {date, titre, resultat, principal, dossier, lien} } } ;
+    - details : { numéro : vote de chaque député, groupe par groupe } (page d'un vote) ;
     - ecarts : numéros des scrutins où la liste nominative ne correspond pas
       au décompte des voix (pour contrôle).
     """
-    votes, catalogue, ecarts = {}, {}, []
+    votes, catalogue, details, ecarts = {}, {}, {}, []
     for contenu in lire_json_dans_zip(chemin_scrutins_zip):
         scrutin = contenu["scrutin"]
         numero = int(scrutin["numero"])
@@ -141,6 +142,26 @@ def lire_votes_nominatifs(chemin_scrutins_zip):
             "lien": f"https://www.assemblee-nationale.fr/dyn/{scrutin.get('legislature', LEGISLATURE)}/scrutins/{numero}",
         }
 
+        synthese = scrutin.get("syntheseVote") or {}
+        decompte = synthese.get("decompte") or {}
+        detail = {
+            "numero": numero,
+            **catalogue[mois][numero],
+            "type": type_vote,
+            "pour": _nombre(decompte.get("pour")),
+            "contre": _nombre(decompte.get("contre")),
+            "abstentions": _nombre(decompte.get("abstentions")),
+            "voix_necessaires": _nombre(synthese.get("nbrSuffragesRequis")),
+            # Un élément par groupe : [code du groupe, nombre de membres,
+            #   {"p": [députés pour], "c": [contre], "a": [abstention], "n": [non-votants]}]
+            # Chaque député est noté par le nombre de son identifiant (PA796118 → 796118),
+            # pour garder des fichiers légers.
+            "groupes": [],
+            "par_delegation": [],
+            "mises_au_point": {},
+        }
+        details[numero] = detail
+
         mises_au_point = _mises_au_point(scrutin)
         compte = {"p": 0, "c": 0, "a": 0}
         attendu = {"p": 0, "c": 0, "a": 0}
@@ -151,6 +172,8 @@ def lire_votes_nominatifs(chemin_scrutins_zip):
             for cle, nom in (("pour", "p"), ("contre", "c"), ("abstentions", "a")):
                 attendu[nom] += int(voix.get(cle) or 0)
             nominatif = vote.get("decompteNominatif") or {}
+            noms_du_groupe = {"p": [], "c": [], "a": [], "n": []}
+            detail["groupes"].append([groupe.get("organeRef"), _nombre(groupe.get("nombreMembresGroupe")), noms_du_groupe])
             for cle in ("pours", "contres", "abstentions", "nonVotants"):
                 for votant in en_liste((nominatif.get(cle) or {}).get("votant")):
                     depute = votant.get("acteurRef")
@@ -162,6 +185,12 @@ def lire_votes_nominatifs(chemin_scrutins_zip):
                     ligne = [numero, position, 1 if votant.get("parDelegation") == "true" else 0]
                     if depute in mises_au_point:
                         ligne.append(mises_au_point[depute])
+                    numero_depute = _numero_depute(depute)
+                    noms_du_groupe[position].append(numero_depute)
+                    if ligne[2]:
+                        detail["par_delegation"].append(numero_depute)
+                    if depute in mises_au_point:
+                        detail["mises_au_point"][numero_depute] = mises_au_point[depute]
                     votes.setdefault(depute, {}).setdefault(mois, []).append(ligne)
         if compte != attendu:
             ecarts.append(numero)
@@ -170,7 +199,20 @@ def lire_votes_nominatifs(chemin_scrutins_zip):
     for mois_par_depute in votes.values():
         for liste in mois_par_depute.values():
             liste.sort(key=lambda ligne: ligne[0], reverse=True)
-    return votes, catalogue, ecarts
+    return votes, catalogue, details, ecarts
+
+
+def _numero_depute(identifiant):
+    """« PA796118 » → 796118 (le site remet « PA » devant)."""
+    return int(identifiant[2:]) if identifiant.startswith("PA") and identifiant[2:].isdigit() else identifiant
+
+
+def _nombre(valeur):
+    """Convertit un nombre écrit en texte (« 76 ») ; None s'il manque."""
+    try:
+        return int(valeur)
+    except (TypeError, ValueError):
+        return None
 
 
 def _mises_au_point(scrutin):
@@ -207,6 +249,7 @@ def transformer(dossier_donnees_brutes, textes_avec_page):
     - "votes" : les votes de chaque député, par mois ;
     - "catalogue" : les scrutins par mois ;
     - "principaux" : les votes sur un texte entier et les motions de censure ;
+    - "details" : pour chaque vote, le vote de chaque député, groupe par groupe ;
     - "controle" : quelques chiffres pour vérifier que tout s'est bien passé.
 
     `textes_avec_page` : identifiants des textes qui ont une page sur le site,
@@ -214,12 +257,17 @@ def transformer(dossier_donnees_brutes, textes_avec_page):
     """
     dossier = os.path.join(dossier_donnees_brutes, "assemblee")
     deputes = lire_deputes(os.path.join(dossier, "organes.zip"))
-    votes, catalogue, ecarts = lire_votes_nominatifs(os.path.join(dossier, "scrutins.zip"))
+    votes, catalogue, details, ecarts = lire_votes_nominatifs(os.path.join(dossier, "scrutins.zip"))
 
     for scrutins_du_mois in catalogue.values():
         for scrutin in scrutins_du_mois.values():
             dossier_du_texte = scrutin.pop("dossier")
             scrutin["page_texte"] = dossier_du_texte if dossier_du_texte in textes_avec_page else None
+
+    for detail in details.values():
+        dossier_du_texte = detail.pop("dossier")
+        detail["page_texte"] = dossier_du_texte if dossier_du_texte in textes_avec_page else None
+        detail.pop("principal")
 
     principaux = {
         numero: scrutin
@@ -237,6 +285,7 @@ def transformer(dossier_donnees_brutes, textes_avec_page):
         "votes": votes,
         "catalogue": catalogue,
         "principaux": principaux,
+        "details": details,
         "controle": {
             "deputes": len(liste),
             "deputes_en_fonction": sum(1 for d in liste if d["en_fonction"]),

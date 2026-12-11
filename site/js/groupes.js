@@ -50,7 +50,7 @@ export function blocGroupesReplie(vote) {
 }
 
 /** Nom, sigle et couleur d'un groupe de l'Assemblée, d'après groupes.json. */
-function groupeAssemblee(code) {
+export function groupeAssemblee(code) {
   const groupe = groupesConnus[code];
   return {
     sigle: groupe?.sigle || code,

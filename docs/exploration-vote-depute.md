@@ -36,3 +36,9 @@ Aucun nouveau téléchargement n'est nécessaire.
 - Contrôle : pour chaque scrutin, la liste nominative donne exactement le même nombre de pour, contre et abstentions que le décompte officiel (0 écart).
 - Vérifié sur assemblee-nationale.fr : scrutin 10227 (Mme Auzanot : abstention), scrutin 10382 (Mme Auzanot : pour ; M. Guedj : pour, avec une mise au point « s'abstenir »).
 - Pas de taux de présence : une absence à un scrutin ne dit pas pourquoi le député était absent.
+
+## Page d'un vote (vote de chaque député)
+
+- `votes/<numéro>.json` : pour chaque scrutin de l'Assemblée, les députés groupe par groupe et position par position, les votes par délégation et les mises au point (10 418 fichiers, de 4 à 7 Ko).
+- Page `scrutin.html?n=<numéro>`, avec un lien « Vote de chaque député » depuis le calendrier, la page d'un texte et la page d'un député. Pas de lien pour les votes du Sénat : leur liste nom par nom n'est pas lue.
+- Vérifié sur assemblee-nationale.fr, groupe par groupe et position par position (nombre de noms et longueur totale des noms identiques) : scrutins 10382 et 10227.
