@@ -487,3 +487,26 @@ a[target="_blank"]::after { content: " ↗"; content: " ↗" / ""; font-size: 0.
 .chiffres-groupe { white-space: normal; }
 /* Laisse la place à la barre de défilement de la liste des votes. */
 .liste-votes ul { padding-right: 12px; }
+
+/* ---------- Conseil des ministres (phase C) ---------- */
+
+:root {
+  --conseil: #6b5100;        /* or foncé : repère des Conseils des ministres */
+  --conseil-clair: #fbf3dc;
+}
+/* Petit carré doré, en haut à gauche, sur les jours de Conseil des ministres. */
+.marque-conseil {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--conseil);
+}
+.case-seance[aria-pressed="true"] .marque-conseil { background: var(--blanc); box-shadow: 0 0 0 1px var(--conseil); }
+.pastille-conseil { background: var(--conseil); border: 1px solid var(--conseil); border-radius: 2px; }
+.chambre-conseil { background: var(--conseil-clair); color: var(--conseil); }
+.seance-conseil { border-left: 4px solid var(--conseil); padding-left: 12px; }
+.sujets-conseil { margin: 4px 0 0; padding-left: 1.2em; }
+.sujets-conseil .intitule { margin: 2px 0; }

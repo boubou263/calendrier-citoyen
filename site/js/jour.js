@@ -43,6 +43,7 @@ export function afficherJour(conteneur, { jour, mois, seances, jourActuel }) {
 }
 
 function blocSeance(seance, aVenir, estPasse) {
+  if (seance.chambre === "conseil") return blocConseil(seance);
   const auSenat = seance.chambre === "senat";
   const titre = auSenat
     ? (seance.etat === "Éventuelle" ? "Séance éventuelle au Sénat" : "Séance au Sénat")
@@ -136,4 +137,30 @@ function blocDebat(debat, auSenat, estPasse, seanceAAutresVotes) {
 
   if (debat.parcours) element.append(blocParcours(debat.dossier));
   return element;
+}
+
+/** Un Conseil des ministres : le sommaire de son compte rendu, rubrique par rubrique. */
+function blocConseil(conseil) {
+  const bloc = creer("article", { classe: "seance seance-conseil" }, [
+    creer("div", { classe: "entete-seance" }, [
+      creer("span", { classe: "chambre chambre-conseil", texte: "Présidence de la République" }),
+      creer("h3", { texte: "Conseil des ministres" }),
+    ]),
+    creer("p", { classe: "liens-seance" }, [
+      lienOfficiel(conseil.lien_compte_rendu, "Lire le compte rendu sur le site de l'Élysée"),
+    ]),
+  ]);
+  const liste = creer("ul", { classe: "debats" });
+  for (const rubrique of conseil.rubriques) {
+    const element = creer("li", { classe: "debat" }, [
+      creer("div", { classe: "type-debat", texte: rubrique.nom }),
+    ]);
+    if (rubrique.sujets.length > 0) {
+      element.append(creer("ul", { classe: "sujets-conseil" },
+        rubrique.sujets.map((sujet) => creer("li", { classe: "intitule", texte: sujet }))));
+    }
+    liste.append(element);
+  }
+  bloc.append(liste);
+  return bloc;
 }

@@ -1,0 +1,41 @@
+# Comptes rendus du Conseil des ministres publiés sur elysee.fr depuis décembre 2025,
+# relevés le 11 décembre 2026 avec le filtre « Conseil des ministres » de la page
+# https://www.elysee.fr/toutes-les-actualites (voir docs/exploration-phase-c.md).
+# Les comptes rendus suivants sont repérés chaque jour sur cette même page.
+2025/12/18/compte-rendu-du-conseil-des-ministres-du-17-decembre-2025
+2025/12/22/compte-rendu-du-conseil-des-ministres-du-22-decembre-2025
+2026/01/05/compte-rendu-du-conseil-des-ministres-du-5-janvier-2026
+2026/01/14/compte-rendu-du-conseil-des-ministres-du-14-janvier-2026
+2026/01/19/compte-rendu-du-conseil-des-ministres-du-19-janvier-2026
+2026/01/28/compte-rendu-du-conseil-des-ministres-du-28-janvier-2026
+2026/02/04/compte-rendu-du-conseil-des-ministres-du-4-fevrier-2026
+2026/02/11/compte-rendu-du-conseil-des-ministres-du-11-fevrier-2026
+2026/03/04/compte-rendu-du-conseil-des-ministres-du-4-mars-2026
+2026/03/11/compte-rendu-du-conseil-des-ministres-du-11-mars-2026
+2026/03/18/compte-rendu-du-conseil-des-ministres-du-18-mars-2026
+2026/03/25/compte-rendu-du-conseil-des-ministres-du-25-mars-2026
+2026/04/08/compte-rendu-du-conseil-des-ministres-du-8-avril-2026
+2026/04/15/compte-rendu-du-conseil-des-ministres-du-15-avril-2026
+2026/04/22/compte-rendu-du-conseil-des-ministres-du-22-avril-2026
+2026/04/29/compte-rendu-du-conseil-des-ministres-du-29-avril-2026
+2026/05/06/compte-rendu-du-conseil-des-ministres-du-6-mai-2026
+2026/05/20/compte-rendu-du-conseil-des-ministres-du-20-mai-2026
+2026/05/27/compte-rendu-du-conseil-des-ministres-du-27-mai-2026
+2026/06/03/compte-rendu-du-conseil-des-ministres-du-3-juin-2026
+2026/06/10/compte-rendu-du-conseil-des-ministres-du-10-juin-2026
+2026/06/24/compte-rendu-du-conseil-des-ministres-du-24-juin-2026
+2026/07/01/compte-rendu-du-conseil-des-ministres-du-mercredi-1er-juillet-2026
+2026/07/09/compte-rendu-du-conseil-des-ministres-du-jeudi-9-juillet-2026
+2026/07/22/compte-rendu-du-conseil-des-ministres-du-mercredi-22-juillet-2026
+2026/07/27/compte-rendu-du-conseil-des-ministres-du-lundi-27-juillet-2026
+2026/08/24/compte-rendu-du-conseil-des-ministres-du-24-aout-2026
+2026/08/31/compte-rendu-du-conseil-des-ministres-du-31-aout-2026
+2026/10/01/compte-rendu-du-conseil-des-ministres-du-1-octobre-2026
+2026/10/14/compte-rendu-du-conseil-des-ministres-du-14-octobre-2026
+2026/10/22/compte-rendu-du-conseil-des-ministres-du-22-octobre-2026
+2026/10/28/compte-rendu-du-conseil-des-ministres-du-28-octobre-2026
+2026/11/04/compte-rendu-du-conseil-des-ministres-du-4-novembre-2026
+2026/11/10/compte-rendu-du-conseil-des-ministres-du-10-novembre-2026
+2026/11/25/compte-rendu-du-conseil-des-ministres-du-25-novembre-2026
+2026/12/02/compte-rendu-du-conseil-des-ministres-du-2-decembre-2026
+2026/12/09/compte-rendu-du-conseil-des-ministres-du-9-decembre-2026

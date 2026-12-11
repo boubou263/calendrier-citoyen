@@ -3,6 +3,7 @@
 # Ce fichier est lu par GitHub (pas par votre ordinateur). Il :
 #   1. télécharge les dernières données de l'Assemblée nationale et les
 #      pages publiques du Sénat (ordre du jour, scrutins) ;
+#      comptes rendus du Conseil des ministres (site de l'Élysée) ;
 #   2. les transforme pour le site ;
 #   3. publie le dossier site/ sur GitHub Pages.
 #
@@ -55,7 +56,15 @@ jobs:
           key: pages-senat-${{ github.run_id }}
           restore-keys: pages-senat-
 
-      - name: Télécharger les données (Assemblée nationale et Sénat)
+      # Même chose pour les comptes rendus du Conseil des ministres (site de l'Élysée).
+      - name: Reprendre les comptes rendus déjà téléchargés
+        uses: actions/cache@v6
+        with:
+          path: donnees_brutes/conseil_ministres
+          key: pages-elysee-${{ github.run_id }}
+          restore-keys: pages-elysee-
+
+      - name: Télécharger les données (Assemblée nationale, Sénat, Élysée)
         run: python scripts/recuperer_donnees.py
 
       - name: Transformer les données pour le site

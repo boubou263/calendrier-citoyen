@@ -29,11 +29,11 @@ const etat = {
   mois: null,
   jour: null,
   seances: [],          // toutes les séances du mois
-  chambres: new Set(["assemblee", "senat"]),  // chambres cochées dans les filtres
+  chambres: new Set(["assemblee", "senat", "conseil"]),  // cases cochées dans les filtres
   jourActuel: aujourdhui(),
 };
 
-/** Séances du mois à afficher, selon les cases cochées (Assemblée / Sénat). */
+/** Séances du mois à afficher, selon les cases cochées (Assemblée / Sénat / Conseil des ministres). */
 function seancesVisibles() {
   return etat.seances.filter((s) => etat.chambres.has(s.chambre));
 }

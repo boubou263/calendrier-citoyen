@@ -7,7 +7,7 @@ Programme principal de transformation des données.
 
 Il lit donnees_brutes/ et produit les fichiers lus par le site :
     site/donnees/meta.json                         informations générales
-    site/donnees/assemblee/seances-AAAA-MM.json    séances d'un mois (Assemblée et Sénat)
+    site/donnees/assemblee/seances-AAAA-MM.json    séances d'un mois (Assemblée, Sénat, Conseil des ministres)
     site/donnees/assemblee/groupes.json            groupes politiques de l'Assemblée
     site/donnees/assemblee/parcours/<texte>.json   parcours d'un texte de loi
 """
@@ -16,7 +16,7 @@ import json
 import os
 import sys
 
-from transformation import assemblee, senat
+from transformation import assemblee, conseil_ministres, senat
 from transformation.ecriture import (
     ecrire_groupes, ecrire_meta, ecrire_parcours, ecrire_seances_par_mois,
 )
@@ -80,6 +80,26 @@ def main():
             "type": "pages publiques du site",
             "site": senat.SITE,
             "date_recuperation": suivi_senat["date_recuperation"],
+        }
+
+    suivi_conseil = lire_suivi("conseil_ministres")
+    if suivi_conseil is None:
+        print("Pas de comptes rendus du Conseil des ministres : le Conseil est ignoré.")
+    else:
+        print("Ajout des Conseils des ministres...")
+        conseils, illisibles = conseil_ministres.lire_conseils(
+            os.path.join(DOSSIER_DONNEES_BRUTES, "conseil_ministres"))
+        # Garde-fou : si plus rien n'est lisible, le site de l'Élysée a sans doute changé.
+        if not conseils:
+            print("ERREUR : les comptes rendus de l'Élysée n'ont plus la forme attendue.")
+            sys.exit(1)
+        controle.update(conseil_ministres.ajouter_au_calendrier(seances, conseils))
+        controle["conseil_pages_illisibles"] = illisibles
+        sources["conseil_ministres"] = {
+            "nom": "Présidence de la République",
+            "type": "comptes rendus du Conseil des ministres depuis décembre 2025",
+            "site": "https://www.elysee.fr",
+            "date_recuperation": suivi_conseil["date_recuperation"],
         }
 
     mois = ecrire_seances_par_mois(seances, os.path.join(DOSSIER_SORTIE, "assemblee"))

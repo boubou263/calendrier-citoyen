@@ -20,7 +20,7 @@ export function afficherPiedDePage(conteneur, meta) {
   conteneur.append(
     creer("p", {
       texte: "Ce site n'est pas un site officiel : il présente simplement les informations publiques "
-        + "de l'Assemblée nationale et du Sénat. Pour toute vérification, suivez les liens vers les sites officiels.",
+        + "de l'Assemblée nationale, du Sénat et de la Présidence de la République. Pour toute vérification, suivez les liens vers les sites officiels.",
     }),
   );
 }
