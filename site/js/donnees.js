@@ -17,7 +17,8 @@ export async function chargerGroupes() {
 }
 
 /**
- * Charge les séances de l'Assemblée pour un mois (« 2026-12 »).
+ * Charge les séances d'un mois (« 2026-12 ») : celles de l'Assemblée et
+ * celles du Sénat publiées par l'Assemblée (champ « chambre »).
  * Renvoie une liste vide si ce mois n'a aucune séance.
  */
 export async function chargerSeancesDuMois(mois, moisDisponibles) {
@@ -26,6 +27,18 @@ export async function chargerSeancesDuMois(mois, moisDisponibles) {
     memoire.set(mois, await chargerJson(`${DOSSIER}/assemblee/seances-${mois}.json`));
   }
   return memoire.get(mois);
+}
+
+/** Charge le parcours d'un texte (un petit fichier par texte), une seule fois. */
+const parcoursEnMemoire = new Map();
+export async function chargerParcours(identifiantDossier) {
+  if (!parcoursEnMemoire.has(identifiantDossier)) {
+    parcoursEnMemoire.set(
+      identifiantDossier,
+      await chargerJson(`${DOSSIER}/assemblee/parcours/${identifiantDossier}.json`),
+    );
+  }
+  return parcoursEnMemoire.get(identifiantDossier);
 }
 
 async function chargerJson(adresse) {

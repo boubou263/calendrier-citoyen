@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calendrier citoyen des débats à l'Assemblée nationale</title>
-  <meta name="description" content="Suivez simplement le calendrier des débats de l'Assemblée nationale : quand se prennent les décisions et ce qui a été débattu.">
+  <title>Calendrier citoyen des débats au Parlement</title>
+  <meta name="description" content="Suivez simplement le calendrier des débats de l'Assemblée nationale et du Sénat : quand se prennent les décisions et ce qui a été débattu.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
 
   <header class="entete">
     <h1>Calendrier citoyen des débats</h1>
-    <p class="sous-titre">Les séances publiques de l'Assemblée nationale, jour par jour.</p>
+    <p class="sous-titre">Les séances publiques de l'Assemblée nationale et du Sénat, jour par jour.</p>
   </header>
 
   <main class="contenu">
@@ -28,7 +28,13 @@
       <p class="legende">
         <span class="pastille pastille-passee" aria-hidden="true"></span> séance passée
         <span class="pastille pastille-a-venir" aria-hidden="true"></span> séance à venir
+        <span class="pastille pastille-senat" aria-hidden="true"></span> Sénat
       </p>
+      <fieldset class="filtres">
+        <legend>Afficher</legend>
+        <label><input type="checkbox" value="assemblee" checked> Assemblée nationale</label>
+        <label><input type="checkbox" value="senat" checked> Sénat</label>
+      </fieldset>
     </section>
 
     <!-- Colonne de droite : le détail du jour choisi -->

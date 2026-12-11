@@ -43,4 +43,16 @@
 | `PROM-PUB` | **Promulgation** | date, numéro de loi, Journal officiel, **lien Légifrance** |
 
 - 228 discussions et 223 décisions du Sénat sont reliées à une séance du Sénat (`RUSN…`). On peut donc afficher **le résultat de la séance au Sénat** (adopté, modifié, rejeté), mais **sans décompte des voix**.
-- Les liens Légifrance (`http://www.legifrance.gouv.fr/WAspad/UnTexteDeJorf?numjo=…`) et Conseil constitutionnel (`http://www.conseil-constitutionnel.fr/decision/…`) sont dans un ancien format : **à vérifier** avant de les afficher.
+- Les liens Légifrance (`http://www.legifrance.gouv.fr/WAspad/UnTexteDeJorf?numjo=…`) et Conseil constitutionnel (`http://www.conseil-constitutionnel.fr/decision/…`) sont dans un ancien format.
+
+## 4. Vérifications faites pendant la réalisation (11 décembre 2026)
+
+- **Liens vérifiés dans un navigateur** :
+  - dossier au Sénat (`senatChemin`, passé en `https://`) : fonctionne ;
+  - compte rendu d'une journée au Sénat : `https://www.senat.fr/seances/sAAAAMM/sAAAAMMJJ/` (redirige vers la page de la séance ; testé pour octobre 2024, mai 2026 et décembre 2026) ;
+  - décision du Conseil constitutionnel (`urlConclusion`, passé en `https://`) : fonctionne ;
+  - dossier de la 16e législature avec l'adresse de la 17e (`/dyn/17/dossiers/DLR5L16N…`) : fonctionne.
+- **Légifrance** : la vérification automatique est bloquée par une protection anti-robots. Les liens sont affichés tels que donnés par l'Assemblée (passés en `https://`), à vérifier à la main.
+- **Horaires du Sénat** : les 166 séances du Sénat sont toutes indiquées à 9 h 00, avec le rang « Unique » : une seule entrée par jour, sans horaire réel. Le site affiche « Horaire : information non disponible ».
+- **Décision du Sénat** : un texte débattu sur plusieurs jours n'a de décision que le dernier jour (308 débats sur 442 sans décision ce jour-là). 100 débats du Sénat n'ont pas de dossier : le texte débattu n'est pas connu.
+- **Ordre des étapes** : les données ne sont pas toujours dans l'ordre (promulgation avant Conseil constitutionnel) : les étapes sont triées par date.

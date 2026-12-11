@@ -1,11 +1,15 @@
 """
 Transformation des données de l'Assemblée nationale.
 
-Entrée : les archives agenda.zip et scrutins.zip de donnees_brutes/assemblee/
-Sortie : une liste de séances simplifiées, chacune avec ses débats et ses votes.
+Entrée : les archives agenda.zip, scrutins.zip, organes.zip et dossiers.zip
+de donnees_brutes/assemblee/
+Sortie : une liste de séances simplifiées, chacune avec ses débats et ses votes,
+et le parcours des textes débattus.
 
-Règles importantes (voir docs/exploration-donnees.md) :
-- on garde seulement les séances publiques de l'Assemblée (organe PO838901) ;
+Règles importantes (voir docs/exploration-donnees.md et docs/exploration-phase-a.md) :
+- on garde les séances publiques de l'Assemblée (organe PO838901) et celles
+  du Sénat que l'Assemblée publie (organe PO78718 : seulement les séances
+  passées, sur des textes que l'Assemblée examine aussi) ;
 - on écarte les séances et les points de l'ordre du jour « Supprimé » ;
 - on n'invente rien : une information absente reste vide (None),
   et c'est le site qui affichera « information non disponible ».
@@ -13,10 +17,14 @@ Règles importantes (voir docs/exploration-donnees.md) :
 
 import os
 
+from transformation import dossiers as module_dossiers
 from transformation.lecture import en_liste, en_nombre, lire_json_dans_zip
 
-# Identifiant de la « séance publique » de l'Assemblée dans les données.
-ORGANE_SEANCE_PUBLIQUE = "PO838901"
+# Identifiants des assemblées dans les données, et nom court utilisé par le site.
+CHAMBRE_PAR_ORGANE = {
+    "PO838901": "assemblee",  # séance publique de l'Assemblée nationale
+    "PO78718": "senat",       # Sénat
+}
 
 # État donné aux séances et points annulés ou déplacés.
 ETAT_SUPPRIME = "Supprimé"
@@ -92,7 +100,7 @@ def lire_seances(chemin_agenda_zip):
 def _est_seance_publique(reunion):
     return (
         reunion.get("@xsi:type") == "seance_type"
-        and reunion.get("organeReuniRef") == ORGANE_SEANCE_PUBLIQUE
+        and reunion.get("organeReuniRef") in CHAMBRE_PAR_ORGANE
     )
 
 
@@ -103,20 +111,36 @@ def _simplifier_seance(reunion):
     identifiants = reunion.get("identifiants") or {}
     reference_cr = reunion.get("compteRenduRef")
 
+    chambre = CHAMBRE_PAR_ORGANE[reunion["organeReuniRef"]]
+
     points = []
     for point in en_liste((reunion["ODJ"].get("pointsODJ") or {}).get("pointODJ")):
         if point["cycleDeVie"]["etat"] != ETAT_SUPPRIME:
             points.append(_simplifier_point(point))
 
+    if chambre == "senat":
+        # Pour le Sénat, l'Assemblée indique une seule entrée par jour, toujours
+        # à « 9 h 00 » : ce n'est pas l'horaire réel, on ne l'affiche donc pas.
+        # Le compte rendu de la journée est sur le site du Sénat.
+        heure_connue = False
+        lien_ag = None
+        lien_cr = module_dossiers.lien_compte_rendu_senat(date)
+    else:
+        heure_connue = True
+        lien_ag = lien_agenda(date, uid)
+        lien_cr = lien_compte_rendu(reference_cr) if reference_cr else None
+
     return {
         "id": uid,
+        "chambre": chambre,
         "date": date,
         "debut": debut,
+        "heure_connue": heure_connue,
         "fin": reunion.get("timeStampFin"),  # souvent absent
         "etat": reunion["cycleDeVie"]["etat"],
-        "rang_dans_la_journee": identifiants.get("quantieme"),  # « Première », « Deuxième »…
-        "lien_agenda": lien_agenda(date, uid),
-        "lien_compte_rendu": lien_compte_rendu(reference_cr) if reference_cr else None,
+        "rang_dans_la_journee": identifiants.get("quantieme") if chambre == "assemblee" else None,
+        "lien_agenda": lien_ag,
+        "lien_compte_rendu": lien_cr,
         "debats": points,
         "autres_votes": [],  # votes de la séance qu'on ne sait pas rattacher à un débat
     }
@@ -294,6 +318,45 @@ def _trouver_debat(seance, dossier):
 
 
 # ---------------------------------------------------------------------------
+# Parcours des textes (dossiers législatifs)
+# ---------------------------------------------------------------------------
+
+def rattacher_dossiers(seances, dossiers):
+    """
+    Complète chaque débat avec les informations de son dossier législatif :
+    - lien vers le dossier sur le site du Sénat ;
+    - indication qu'un parcours est disponible (le site le charge à la demande) ;
+    - pour les séances du Sénat : le titre du texte (l'agenda dit seulement
+      « Discussion ») et la décision prise par le Sénat ce jour-là.
+
+    Renvoie les parcours des dossiers utilisés : { identifiant : parcours }.
+    """
+    parcours = {}
+    for seance in seances:
+        for debat in seance["debats"]:
+            dossier = dossiers.get(debat["dossier"])
+            if dossier is None:
+                if seance["chambre"] == "senat":
+                    # Sans dossier, l'agenda dit seulement « Discussion » :
+                    # le texte débattu n'est pas connu.
+                    debat["intitule"] = None
+                continue
+            debat["lien_senat"] = dossier["lien_senat"]
+            debat["parcours"] = bool(dossier["etapes"])
+            if dossier["etapes"]:
+                parcours[debat["dossier"]] = {
+                    "titre": dossier["titre"],
+                    "lien_assemblee": dossier["lien_assemblee"],
+                    "lien_senat": dossier["lien_senat"],
+                    "etapes": dossier["etapes"],
+                }
+            if seance["chambre"] == "senat":
+                debat["intitule"] = dossier["titre"]
+                debat["decision_senat"] = dossier["decisions_senat"].get(seance["id"])
+    return parcours
+
+
+# ---------------------------------------------------------------------------
 # Point d'entrée de ce module
 # ---------------------------------------------------------------------------
 
@@ -312,10 +375,22 @@ def transformer(dossier_donnees_brutes):
     codes_utilises = {ligne[0] for vote in scrutins for ligne in (vote["groupes"] or [])}
     groupes = lire_groupes(os.path.join(dossier, "organes.zip"), codes_utilises)
 
+    dossiers = module_dossiers.lire_dossiers(os.path.join(dossier, "dossiers.zip"))
+    parcours = rattacher_dossiers(seances, dossiers)
+    debats_senat = [d for s in seances if s["chambre"] == "senat" for d in s["debats"]]
+
     return {
         "seances": seances,
         "groupes": groupes,
+        "parcours": parcours,
         "controle": {
+            "seances_senat": sum(1 for s in seances if s["chambre"] == "senat"),
+            "debats_senat_sans_titre": sum(1 for d in debats_senat if not d["intitule"]),
+            "debats_senat_sans_decision": sum(1 for d in debats_senat if not d.get("decision_senat")),
+            "parcours_ecrits": len(parcours),
+            "debats_avec_dossier_inconnu": sum(
+                1 for s in seances for d in s["debats"] if d["dossier"] and d["dossier"] not in dossiers
+            ),
             "groupes": len(groupes),
             "groupes_sans_nom": sorted(codes_utilises - set(groupes)),
             "votes_sans_repartition_par_groupe": sum(1 for v in scrutins if v["groupes"] is None),

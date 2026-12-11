@@ -18,6 +18,7 @@ const elements = {
   calendrier: document.getElementById("calendrier"),
   detailJour: document.getElementById("detail-jour"),
   piedDePage: document.getElementById("pied-de-page"),
+  filtres: document.querySelectorAll(".filtres input[type=checkbox]"),
   precedent: document.getElementById("mois-precedent"),
   suivant: document.getElementById("mois-suivant"),
 };
@@ -27,9 +28,15 @@ const etat = {
   moisDisponibles: [],
   mois: null,
   jour: null,
-  seances: [],
+  seances: [],          // toutes les séances du mois
+  chambres: new Set(["assemblee", "senat"]),  // chambres cochées dans les filtres
   jourActuel: aujourdhui(),
 };
+
+/** Séances du mois à afficher, selon les cases cochées (Assemblée / Sénat). */
+function seancesVisibles() {
+  return etat.seances.filter((s) => etat.chambres.has(s.chambre));
+}
 
 async function demarrer() {
   try {
@@ -40,6 +47,15 @@ async function demarrer() {
 
     elements.precedent.addEventListener("click", () => changerDeMois(-1));
     elements.suivant.addEventListener("click", () => changerDeMois(1));
+    for (const caseACocher of elements.filtres) {
+      caseACocher.addEventListener("change", () => {
+        if (caseACocher.checked) etat.chambres.add(caseACocher.value);
+        else etat.chambres.delete(caseACocher.value);
+        // Le jour affiché peut ne plus avoir de séance : on en choisit un autre si besoin.
+        etat.jour = choisirJour(etat.jour);
+        dessiner();
+      });
+    }
     // Si l'adresse change (lien partagé ouvert dans un onglet déjà ouvert…),
     // on affiche le jour demandé.
     window.addEventListener("hashchange", () => {
@@ -69,7 +85,7 @@ async function afficherMois(mois, jourSouhaite = null) {
 
 /** Choisit le jour à afficher dans le mois courant. */
 function choisirJour(jourSouhaite) {
-  const joursAvecSeance = [...new Set(etat.seances.map((s) => s.date))].sort();
+  const joursAvecSeance = [...new Set(seancesVisibles().map((s) => s.date))].sort();
   if (joursAvecSeance.length === 0) return null;
   if (jourSouhaite && joursAvecSeance.includes(jourSouhaite)) return jourSouhaite;
   // Par défaut : la prochaine séance à partir d'aujourd'hui, sinon la dernière du mois.
@@ -99,7 +115,7 @@ function dessiner({ focusSurJourChoisi = false } = {}) {
 
   afficherCalendrier(elements.calendrier, {
     mois: etat.mois,
-    seances: etat.seances,
+    seances: seancesVisibles(),
     jourChoisi: etat.jour,
     jourActuel: etat.jourActuel,
     quandOnChoisit: choisirJourCourant,
@@ -108,7 +124,7 @@ function dessiner({ focusSurJourChoisi = false } = {}) {
   afficherJour(elements.detailJour, {
     jour: etat.jour,
     mois: etat.mois,
-    seances: etat.seances,
+    seances: seancesVisibles(),
     jourActuel: etat.jourActuel,
   });
 
@@ -125,7 +141,7 @@ function annoncer() {
     annonce.textContent = `${nomMois(etat.mois)} : aucune séance publique.`;
     return;
   }
-  const nombre = etat.seances.filter((s) => s.date === etat.jour).length;
+  const nombre = seancesVisibles().filter((s) => s.date === etat.jour).length;
   annonce.textContent = `${dateLongue(etat.jour)} : ${nombre === 1 ? "1 séance affichée" : `${nombre} séances affichées`}.`;
 }
 

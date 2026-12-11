@@ -422,3 +422,62 @@ a[target="_blank"]::after { content: " ↗"; content: " ↗" / ""; font-size: 0.
   .nombre-seances { display: none; }  /* trop petit sur mobile : la couleur suffit */
   .case { font-size: 0.9rem; }
 }
+
+/* ---------- Sénat, filtres et parcours des textes (phase A) ---------- */
+
+:root {
+  --senat: #8b1e3f;        /* bordeaux : repère des séances du Sénat */
+  --senat-clair: #f8e8ee;
+}
+
+/* Petit point bordeaux, en haut à droite, sur les jours avec une séance au Sénat. */
+.case-seance { position: relative; }
+.marque-senat {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--senat);
+}
+.case-seance[aria-pressed="true"] .marque-senat { background: var(--blanc); box-shadow: 0 0 0 1px var(--senat); }
+.pastille-senat { background: var(--senat); border: 1px solid var(--senat); border-radius: 50%; }
+
+.filtres {
+  margin: 10px 0 0;
+  padding: 6px 10px 8px;
+  border: 1px solid var(--gris-bordure);
+  border-radius: var(--arrondi);
+  font-size: 0.95rem;
+}
+.filtres legend { padding: 0 4px; font-weight: 600; }
+.filtres label { margin-right: 16px; cursor: pointer; white-space: nowrap; }
+.filtres input { accent-color: var(--bleu); width: 1.05em; height: 1.05em; vertical-align: -2px; }
+
+.entete-seance { display: flex; flex-direction: column; gap: 2px; }
+.chambre {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--bleu-clair);
+  color: var(--bleu);
+}
+.chambre-senat { background: var(--senat-clair); color: var(--senat); }
+.seance-senat { border-left: 4px solid var(--senat); padding-left: 12px; }
+
+.lien-dossier a { margin-right: 16px; }
+.decision-senat { margin: 6px 0 0; }
+.decision-senat strong { color: var(--senat); }
+
+.parcours { margin-top: 8px; font-size: 0.95rem; }
+.parcours summary { cursor: pointer; color: var(--bleu); font-weight: 600; }
+.etapes { margin: 6px 0 0; padding-left: 1.4em; }
+.etape { padding: 3px 0; }
+.date-etape { font-weight: 600; margin-right: 8px; white-space: nowrap; }
+.nom-etape { margin-right: 6px; }
+.nom-etape::after { content: " :"; }
+.resultat-etape { font-weight: 600; }
+.etape-senat .nom-etape { color: var(--senat); }

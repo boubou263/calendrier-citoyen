@@ -70,6 +70,11 @@ export function dateLongue(jour) {
   return `${NOMS_JOURS[d.getDay()]} ${numero} ${NOMS_MOIS[d.getMonth()]} ${d.getFullYear()}`;
 }
 
+/** « 2026-07-21 » → « 21 juil. 2026 » (format court, pour les listes) */
+export function dateCourte(jour) {
+  return versDate(jour).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+}
+
 /** « 2026-12 » → « décembre 2026 » */
 export function nomMois(mois) {
   const [annee, numero] = mois.split("-").map(Number);

@@ -9,6 +9,7 @@ Il lit donnees_brutes/ et produit les fichiers lus par le site :
     site/donnees/meta.json                         informations générales
     site/donnees/assemblee/seances-AAAA-MM.json    séances d'un mois
     site/donnees/assemblee/groupes.json            groupes politiques
+    site/donnees/assemblee/parcours/<texte>.json   parcours d'un texte de loi
 """
 
 import json
@@ -16,7 +17,9 @@ import os
 import sys
 
 from transformation import assemblee
-from transformation.ecriture import ecrire_groupes, ecrire_meta, ecrire_seances_par_mois
+from transformation.ecriture import (
+    ecrire_groupes, ecrire_meta, ecrire_parcours, ecrire_seances_par_mois,
+)
 
 DOSSIER_PROJET = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOSSIER_DONNEES_BRUTES = os.path.join(DOSSIER_PROJET, "donnees_brutes")
@@ -37,6 +40,7 @@ def main():
         resultat["seances"], os.path.join(DOSSIER_SORTIE, "assemblee")
     )
     ecrire_groupes(os.path.join(DOSSIER_SORTIE, "assemblee", "groupes.json"), resultat["groupes"])
+    ecrire_parcours(os.path.join(DOSSIER_SORTIE, "assemblee", "parcours"), resultat["parcours"])
 
     ecrire_meta(
         os.path.join(DOSSIER_SORTIE, "meta.json"),

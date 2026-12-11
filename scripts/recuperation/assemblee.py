@@ -38,6 +38,10 @@ FICHIERS = {
         f"{ADRESSE_BASE}/amo/tous_acteurs_mandats_organes_xi_legislature/"
         "AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip"
     ),
+    # Dossiers législatifs : tout le parcours de chaque texte (dépôt,
+    # passages à l'Assemblée et au Sénat, commission mixte paritaire,
+    # Conseil constitutionnel, promulgation).
+    "dossiers": f"{ADRESSE_BASE}/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip",
 }
 
 

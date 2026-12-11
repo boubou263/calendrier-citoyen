@@ -34,6 +34,19 @@ def ecrire_seances_par_mois(seances, dossier_sortie):
     return sorted(par_mois)
 
 
+def ecrire_parcours(dossier_sortie, parcours):
+    """
+    Écrit un petit fichier par texte : parcours/<identifiant>.json.
+    Le site ne le charge que si l'on ouvre « Parcours du texte ».
+    Les anciens fichiers sont supprimés d'abord.
+    """
+    os.makedirs(dossier_sortie, exist_ok=True)
+    for ancien in glob.glob(os.path.join(dossier_sortie, "*.json")):
+        os.remove(ancien)
+    for uid, contenu in parcours.items():
+        _ecrire_json(os.path.join(dossier_sortie, f"{uid}.json"), contenu)
+
+
 def ecrire_groupes(chemin, groupes):
     """Écrit la liste des groupes politiques (nom, sigle, couleur)."""
     os.makedirs(os.path.dirname(chemin), exist_ok=True)
