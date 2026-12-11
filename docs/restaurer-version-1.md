@@ -60,3 +60,11 @@ La version 2 (Assemblée nationale, séances du Sénat publiées par l'Assemblé
 ```powershell
 git read-tree -u --reset v2
 ```
+
+## Revenir à la version 3
+
+La version 3 (Assemblée nationale et Sénat, sans le Conseil des ministres), en ligne jusqu'au 11 décembre 2026, porte l'étiquette **`v3`**. Même méthode, avec `v3` :
+
+```powershell
+git read-tree -u --reset v3
+```
