@@ -106,7 +106,8 @@ def lire_conseils(dossier):
     for fichier in sorted(glob.glob(os.path.join(dossier, "comptes_rendus", "*.html"))):
         # Nom du fichier : « 2026_12_09_compte-rendu-… » → adresse « 2026/12/09/compte-rendu-… ».
         nom = os.path.basename(fichier)[:-len(".html")]
-        chemin = nom[:10].replace("_", "/") + nom[10:]
+        # (les 10 premiers caractères sont la date, puis vient un « _ » à remplacer aussi).
+        chemin = nom[:10].replace("_", "/") + "/" + nom[11:]
         with open(fichier, encoding="utf-8") as f:
             conseil = lire_page(f.read(), chemin)
         if conseil is None:
