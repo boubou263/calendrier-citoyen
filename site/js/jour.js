@@ -70,7 +70,9 @@ function blocSeance(seance, aVenir, estPasse) {
       ? "Voir dans l'ordre du jour du Sénat"
       : "Voir dans l'agenda officiel"));
   }
-  if (seance.lien_compte_rendu) {
+  // Le compte rendu n'est publié que quelques heures après la séance : on ne
+  // montre le lien qu'à partir du lendemain (aVenir est vrai aussi pour aujourd'hui).
+  if (seance.lien_compte_rendu && !aVenir) {
     liens.append(lienOfficiel(seance.lien_compte_rendu, "Lire le compte rendu"));
   } else if (!aVenir) {
     liens.append(creer("span", { classe: "non-disponible", texte: `Compte rendu : ${NON_DISPONIBLE}` }));
