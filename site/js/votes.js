@@ -94,12 +94,13 @@ export function carteVote(vote) {
     creer("p", { classe: "titre-vote", texte: majuscule(vote.titre) }),
     ...(estMotion ? detailMotion(vote) : [decompte(vote), barreDecompte(vote)]),
     blocGroupes(vote),
+    // D'abord le vote de chaque député (sur ce site), puis le détail officiel.
+    lienVoteDeputes(vote),
     creer("p", { classe: "lien-vote" }, [
       lienOfficiel(vote.lien, vote.chambre === "senat"
         ? `Voir le scrutin n° ${vote.numero} sur le site du Sénat`
         : `Détail du vote n° ${vote.numero}`),
     ]),
-    lienVoteDeputes(vote),
   ]);
 }
 

@@ -133,7 +133,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 /* ---------- Grille du calendrier ---------- */
 .calendrier {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  /* minmax(0, 1fr) : les 7 colonnes gardent toujours la même largeur et restent
+     dans le cadre, même si le contenu d'une case (« 3 séances ») est large. */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
 .jour-semaine {
@@ -156,6 +158,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   border: 2px solid transparent;
   background: none;
   font-family: inherit;
+  /* Pas de marge intérieure de bouton : sinon la case s'élargit et dépasse du calendrier. */
+  padding: 0;
+  min-width: 0;
 }
 .case-vide { visibility: hidden; }
 
@@ -620,5 +625,6 @@ a[target="_blank"]::after { content: " ↗"; content: " ↗" / ""; font-size: 0.
 .noms-scrutin { list-style: none; margin: 0; padding: 0; columns: 3 220px; column-gap: 24px; font-size: 0.92rem; }
 .noms-scrutin li { break-inside: avoid; padding: 1px 0; }
 .noms-scrutin-liste { padding-left: 20px; }
-.lien-vote-deputes { margin: 4px 0 0; font-size: 0.9rem; }
+.lien-vote-deputes { margin: 6px 0 0; font-size: 0.95rem; }
+.lien-vote-deputes + .lien-vote { margin-top: 2px; }
 span.lien-vote-deputes { margin-left: 10px; font-size: 0.9rem; }
