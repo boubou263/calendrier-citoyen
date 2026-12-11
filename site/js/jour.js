@@ -45,13 +45,16 @@ export function afficherJour(conteneur, { jour, mois, seances, jourActuel }) {
 function blocSeance(seance, aVenir, estPasse) {
   const auSenat = seance.chambre === "senat";
   const titre = auSenat
-    ? "Séance au Sénat"
+    ? (seance.etat === "Éventuelle" ? "Séance éventuelle au Sénat" : "Séance au Sénat")
     : seance.rang_dans_la_journee
       ? `${seance.rang_dans_la_journee} séance`
       : "Séance publique";
 
   let horaires;
-  if (seance.heure_connue === false) {
+  if (seance.debats.some((d) => d.horaire)) {
+    // Ordre du jour du Sénat : l'horaire est indiqué pour chaque sujet.
+    horaires = null;
+  } else if (seance.heure_connue === false) {
     horaires = `Horaire : ${NON_DISPONIBLE}`;
   } else if (seance.fin) {
     horaires = `De ${heure(seance.debut)} à ${heure(seance.fin)}`;
@@ -62,7 +65,9 @@ function blocSeance(seance, aVenir, estPasse) {
   // Liens officiels de la séance.
   const liens = creer("p", { classe: "liens-seance" });
   if (seance.lien_agenda) {
-    liens.append(lienOfficiel(seance.lien_agenda, "Voir dans l'agenda officiel"));
+    liens.append(lienOfficiel(seance.lien_agenda, auSenat
+      ? "Voir dans l'ordre du jour du Sénat"
+      : "Voir dans l'agenda officiel"));
   }
   if (seance.lien_compte_rendu) {
     liens.append(lienOfficiel(seance.lien_compte_rendu, "Lire le compte rendu"));
@@ -78,7 +83,7 @@ function blocSeance(seance, aVenir, estPasse) {
       }),
       creer("h3", { texte: titre }),
     ]),
-    creer("p", { classe: "horaires", texte: horaires }),
+    horaires ? creer("p", { classe: "horaires", texte: horaires }) : null,
     liens,
   ]);
 
@@ -95,8 +100,11 @@ function blocSeance(seance, aVenir, estPasse) {
 function blocDebat(debat, auSenat, estPasse, seanceAAutresVotes) {
   const element = creer("li", { classe: "debat" });
 
+  // Ordre du jour du Sénat : l'horaire de chaque sujet (« À 14 h 30 et le soir »).
+  if (debat.horaire) {
+    element.append(creer("div", { classe: "type-debat", texte: debat.horaire }));
   // On n'affiche pas le type quand il répète l'intitulé (ex. « Questions au Gouvernement »).
-  if (debat.type && debat.type !== debat.intitule) {
+  } else if (debat.type && debat.type !== debat.intitule) {
     element.append(creer("div", { classe: "type-debat", texte: debat.type }));
   }
   element.append(creer("p", { classe: "intitule", texte: debat.intitule || `Sujet : ${NON_DISPONIBLE}` }));
@@ -119,6 +127,8 @@ function blocDebat(debat, auSenat, estPasse, seanceAAutresVotes) {
         creer("strong", { texte: debat.decision_senat }),
       ]));
     }
+    // Votes publiés par le Sénat (pages de scrutins du site du Sénat).
+    if (debat.votes.length > 0) element.append(blocVotesDebat(debat, estPasse, false));
   } else {
     const votes = blocVotesDebat(debat, estPasse, seanceAAutresVotes);
     if (votes) element.append(votes);

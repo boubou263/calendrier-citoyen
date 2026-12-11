@@ -43,7 +43,7 @@ async function demarrer() {
     const [meta, groupes] = await Promise.all([chargerMeta(), chargerGroupes()]);
     definirGroupes(groupes);
     afficherPiedDePage(elements.piedDePage, meta);
-    etat.moisDisponibles = meta.sources.assemblee.mois_disponibles;
+    etat.moisDisponibles = meta.mois_disponibles;
 
     elements.precedent.addEventListener("click", () => changerDeMois(-1));
     elements.suivant.addEventListener("click", () => changerDeMois(1));

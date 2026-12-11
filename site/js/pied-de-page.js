@@ -12,15 +12,15 @@ export function afficherPiedDePage(conteneur, meta) {
     conteneur.append(
       creer("p", {}, [
         "Source : ",
-        lienOfficiel(source.site, `${source.nom} (données ouvertes)`),
+        lienOfficiel(source.site, `${source.nom} (${source.type || "données ouvertes"})`),
         `. Données récupérées le ${dateHeureParis(source.date_recuperation)}.`,
       ]),
     );
   }
   conteneur.append(
     creer("p", {
-      texte: "Ce site n'est pas un site officiel : il présente simplement les données publiques "
-        + "de l'Assemblée nationale. Pour toute vérification, suivez les liens vers les sites officiels.",
+      texte: "Ce site n'est pas un site officiel : il présente simplement les informations publiques "
+        + "de l'Assemblée nationale et du Sénat. Pour toute vérification, suivez les liens vers les sites officiels.",
     }),
   );
 }

@@ -38,6 +38,17 @@ def lien_scrutin(numero):
     return f"https://www.assemblee-nationale.fr/dyn/{LEGISLATURE}/scrutins/{numero}"
 
 
+def cle_dossier_senat(adresse):
+    """
+    Identifiant court d'un dossier du Sénat, tiré de son adresse :
+    « https://www.senat.fr/dossier-legislatif/ppl25-284.html » → « ppl25-284 ».
+    """
+    if not adresse:
+        return None
+    trouve = re.search(r"/([a-z0-9-]+)\.html$", adresse)
+    return trouve.group(1) if trouve else None
+
+
 def en_https(adresse):
     """Les données donnent parfois d'anciennes adresses en « http:// »."""
     if not adresse:

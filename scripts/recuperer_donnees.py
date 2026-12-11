@@ -12,15 +12,15 @@ en relançant ce programme.
 import os
 import sys
 
-from recuperation import assemblee
+from recuperation import assemblee, senat
 from recuperation.telechargement import ErreurTelechargement
 
 # Dossier du projet (le dossier parent de scripts/).
 DOSSIER_PROJET = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOSSIER_DONNEES_BRUTES = os.path.join(DOSSIER_PROJET, "donnees_brutes")
 
-# Liste des sources à récupérer. Plus tard : ajouter senat, etc.
-SOURCES = [assemblee]
+# Liste des sources à récupérer.
+SOURCES = [assemblee, senat]
 
 
 def main():

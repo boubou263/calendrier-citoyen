@@ -3,7 +3,7 @@ REM ======================================================================
 REM  Calendrier citoyen : mise à jour des données puis lancement du site.
 REM
 REM  Double-cliquez sur ce fichier. Il va :
-REM    1. télécharger les dernières données de l'Assemblée nationale ;
+REM    1. télécharger les dernières données de l'Assemblée nationale et du Sénat ;
 REM    2. les transformer pour le site ;
 REM    3. démarrer un petit serveur local et ouvrir le site dans le navigateur.
 REM
@@ -18,7 +18,7 @@ REM On se place dans le dossier du projet (celui de ce fichier).
 cd /d "%~dp0"
 
 echo.
-echo === 1/3 Téléchargement des données de l'Assemblée nationale ===
+echo === 1/3 Téléchargement des données (Assemblée nationale et Sénat) ===
 python scripts\recuperer_donnees.py
 if errorlevel 1 (
     echo.

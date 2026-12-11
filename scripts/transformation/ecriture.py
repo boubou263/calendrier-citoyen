@@ -53,13 +53,14 @@ def ecrire_groupes(chemin, groupes):
     _ecrire_json(chemin, groupes, lisible=True)
 
 
-def ecrire_meta(chemin, sources):
+def ecrire_meta(chemin, sources, mois_disponibles):
     """
     Écrit meta.json : les informations générales affichées sur le site
     (sources des données, date de mise à jour, mois disponibles).
     """
     meta = {
         "date_generation": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "mois_disponibles": mois_disponibles,
         "sources": sources,
     }
     _ecrire_json(chemin, meta, lisible=True)

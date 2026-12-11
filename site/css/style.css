@@ -481,3 +481,9 @@ a[target="_blank"]::after { content: " ↗"; content: " ↗" / ""; font-size: 0.
 .nom-etape::after { content: " :"; }
 .resultat-etape { font-weight: 600; }
 .etape-senat .nom-etape { color: var(--senat); }
+
+/* Noms de groupes du Sénat souvent longs : les chiffres passent à la ligne si besoin. */
+.entete-groupe { flex-wrap: wrap; }
+.chiffres-groupe { white-space: normal; }
+/* Laisse la place à la barre de défilement de la liste des votes. */
+.liste-votes ul { padding-right: 12px; }

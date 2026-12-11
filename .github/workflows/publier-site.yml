@@ -1,7 +1,8 @@
 # Publication automatique du site sur GitHub Pages.
 #
 # Ce fichier est lu par GitHub (pas par votre ordinateur). Il :
-#   1. télécharge les dernières données de l'Assemblée nationale ;
+#   1. télécharge les dernières données de l'Assemblée nationale et les
+#      pages publiques du Sénat (ordre du jour, scrutins) ;
 #   2. les transforme pour le site ;
 #   3. publie le dossier site/ sur GitHub Pages.
 #
@@ -44,7 +45,17 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Télécharger les données de l'Assemblée nationale
+      # Les pages des scrutins du Sénat ne changent plus une fois publiées :
+      # on garde d'une fois sur l'autre celles déjà téléchargées, pour ne
+      # télécharger chaque jour que les nouvelles (et ménager le site du Sénat).
+      - name: Reprendre les pages du Sénat déjà téléchargées
+        uses: actions/cache@v6
+        with:
+          path: donnees_brutes/senat
+          key: pages-senat-${{ github.run_id }}
+          restore-keys: pages-senat-
+
+      - name: Télécharger les données (Assemblée nationale et Sénat)
         run: python scripts/recuperer_donnees.py
 
       - name: Transformer les données pour le site

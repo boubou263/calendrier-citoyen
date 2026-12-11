@@ -379,10 +379,19 @@ def transformer(dossier_donnees_brutes):
     parcours = rattacher_dossiers(seances, dossiers)
     debats_senat = [d for s in seances if s["chambre"] == "senat" for d in s["debats"]]
 
+    # Dossiers connus de l'Assemblée, rangés par leur adresse au Sénat :
+    # ils servent à relier les données du Sénat aux mêmes textes.
+    dossiers_par_cle_senat = {}
+    for uid, dossier in dossiers.items():
+        cle = module_dossiers.cle_dossier_senat(dossier["lien_senat"])
+        if cle:
+            dossiers_par_cle_senat[cle] = {"uid": uid, **dossier}
+
     return {
         "seances": seances,
         "groupes": groupes,
         "parcours": parcours,
+        "dossiers_par_cle_senat": dossiers_par_cle_senat,
         "controle": {
             "seances_senat": sum(1 for s in seances if s["chambre"] == "senat"),
             "debats_senat_sans_titre": sum(1 for d in debats_senat if not d["intitule"]),

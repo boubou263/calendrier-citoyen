@@ -33,3 +33,15 @@
 ## Correspondance avec les données de l'Assemblée
 
 - Un dossier du Sénat est identifié par son adresse (`/dossier-legislatif/ppl25-284.html`). Les dossiers de l'Assemblée donnent la même adresse (`senatChemin`) pour les textes examinés par les deux assemblées. On peut donc relier un scrutin du Sénat au parcours d'un texte sans rien deviner.
+
+## Réalisation (11 décembre 2026)
+
+- **Encodage** : les pages sont en UTF-8. Les pages de scrutin écrivent pourtant les accents en code HTML (`R&eacute;sultat`). Le repère de contrôle d'une page de scrutin est donc « Analyse par groupes », un texte sans accent.
+- **Liens de la liste des scrutins** : ils sont relatifs (`2026/scr2026-260.html`).
+- **Fichier JSON du scrutin** : chaque page cite `scr2026-258.json`. Ce fichier ne donne que le vote de chaque sénateur (matricule, vote, siège), sans les totaux par groupe. On garde donc la page HTML, qui affiche les chiffres tels que publiés par le Sénat.
+- **Contrôle des groupes** : la somme des voix des groupes doit être égale aux totaux du scrutin. Sinon, la répartition par groupe est affichée « information non disponible ».
+- **Vitesse** : le site du Sénat répond en quelques secondes par page, soit environ 10 scrutins par minute avec la pause d'une seconde. Le premier téléchargement de la législature prend donc environ 2 heures. Ensuite, seuls les nouveaux scrutins sont téléchargés.
+- **Textes inconnus de l'Assemblée** : pour un texte que l'Assemblée n'a pas examiné, son nom est repris de l'objet du vote, tel que le Sénat l'écrit (« … de la proposition de loi visant à … »).
+- **Vérifications** :
+  - les scrutins n° 1 (10 octobre 2024), n° 120 (1er décembre 2024), n° 258 et n° 260 (10 décembre 2026) ont été comparés à leur page sur le site du Sénat : les chiffres et les groupes sont identiques ;
+  - l'ordre du jour des 14 et 15 décembre 2026 a aussi été comparé à la page du Sénat : les horaires, les textes et les liens sont identiques.

@@ -9,6 +9,7 @@ fichier. Ainsi, si le téléchargement échoue, on garde la version précédente
 
 import os
 import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -92,3 +93,51 @@ def _verifier_zip(chemin):
         raise ErreurTelechargement("le fichier reçu n'est pas une archive .zip valide")
     if fichier_abime is not None:
         raise ErreurTelechargement(f"archive abîmée (fichier {fichier_abime})")
+
+
+def telecharger_page(url, texte_attendu):
+    """
+    Télécharge une page web et renvoie son contenu (texte).
+    Réessaie plusieurs fois en cas de problème.
+
+    `texte_attendu` est un petit morceau de texte qui doit se trouver dans la
+    page : s'il manque, la page n'a pas la forme prévue (site modifié, page
+    d'erreur…) et on la refuse plutôt que d'en tirer des informations fausses.
+
+    Lève ErreurTelechargement si tous les essais échouent.
+    """
+    derniere_erreur = None
+    for essai in range(1, NOMBRE_ESSAIS + 1):
+        try:
+            requete = urllib.request.Request(url, headers={"User-Agent": AGENT_UTILISATEUR})
+            with urllib.request.urlopen(requete, timeout=DELAI_MAXIMUM) as reponse:
+                contenu = reponse.read().decode("utf-8", errors="replace")
+            if texte_attendu not in contenu:
+                raise ErreurTelechargement(f"la page ne contient pas « {texte_attendu} »")
+            return contenu
+        except ErreurTelechargement:
+            # Page reçue mais pas de la forme attendue : réessayer ne changerait rien.
+            raise
+        except urllib.error.HTTPError as erreur:
+            # 404 : la page n'existe pas. Inutile de réessayer.
+            if erreur.code == 404:
+                raise ErreurTelechargement(f"page introuvable (404) : {url}")
+            derniere_erreur = erreur
+        except Exception as erreur:
+            derniere_erreur = erreur
+        print(f"    Essai {essai}/{NOMBRE_ESSAIS} échoué pour {url} : {derniere_erreur}")
+        if essai < NOMBRE_ESSAIS:
+            time.sleep(PAUSE_ENTRE_ESSAIS)
+    raise ErreurTelechargement(
+        f"Impossible de télécharger {url} après {NOMBRE_ESSAIS} essais "
+        f"(dernière erreur : {derniere_erreur})"
+    )
+
+
+def ecrire_texte(chemin, contenu):
+    """Enregistre un texte, en passant par un fichier temporaire (jamais de fichier à moitié écrit)."""
+    os.makedirs(os.path.dirname(chemin), exist_ok=True)
+    temporaire = chemin + ".partiel"
+    with open(temporaire, "w", encoding="utf-8") as fichier:
+        fichier.write(contenu)
+    os.replace(temporaire, chemin)

@@ -1,9 +1,13 @@
 /*
   Affichage du vote de chaque groupe politique pour un scrutin.
 
-  Chaque vote contient une liste compacte :
+  Assemblée nationale : chaque vote contient une liste compacte
       [code du groupe, pour, contre, abstentions, nombre de membres]
   Les noms et couleurs des groupes viennent de groupes.json.
+
+  Sénat : la liste « groupes_senat » donne directement le nom du groupe
+      [nom du groupe, pour, contre, abstentions, nombre de membres]
+  Le Sénat ne fournit pas de couleur : la pastille reste grise.
 
   La barre de chaque groupe est calculée sur le nombre de membres du groupe :
   on voit ainsi aussi la part des députés qui n'ont pas pris part au vote.
@@ -24,12 +28,16 @@ export function blocGroupes(vote) {
     creer("p", { classe: "titre-groupes", texte: "Comment ont voté les groupes politiques" }),
   ]);
 
-  if (!vote.groupes || vote.groupes.length === 0) {
+  const lignes = vote.chambre === "senat"
+    ? (vote.groupes_senat || []).map(([nom, ...chiffres]) => [{ sigle: nom, nom }, ...chiffres])
+    : (vote.groupes || []).map(([code, ...chiffres]) => [groupeAssemblee(code), ...chiffres]);
+
+  if (lignes.length === 0) {
     bloc.append(creer("p", { classe: "non-disponible", texte: `Répartition par groupe : ${NON_DISPONIBLE}` }));
     return bloc;
   }
 
-  bloc.append(legende(), creer("ul", { classe: "liste-groupes" }, vote.groupes.map(ligneGroupe)));
+  bloc.append(legende(), creer("ul", { classe: "liste-groupes" }, lignes.map(ligneGroupe)));
   return bloc;
 }
 
@@ -39,6 +47,16 @@ export function blocGroupesReplie(vote) {
     creer("summary", { texte: "Voir par groupe" }),
     blocGroupes(vote),
   ]);
+}
+
+/** Nom, sigle et couleur d'un groupe de l'Assemblée, d'après groupes.json. */
+function groupeAssemblee(code) {
+  const groupe = groupesConnus[code];
+  return {
+    sigle: groupe?.sigle || code,
+    nom: groupe?.nom || `nom du groupe : ${NON_DISPONIBLE}`,
+    couleur: groupe?.couleur,
+  };
 }
 
 function legende() {
@@ -54,10 +72,8 @@ function legende() {
   ]);
 }
 
-function ligneGroupe([code, pour, contre, abstentions, membres]) {
-  const groupe = groupesConnus[code];
-  const sigle = groupe?.sigle || code;
-  const nom = groupe?.nom || `nom du groupe : ${NON_DISPONIBLE}`;
+function ligneGroupe([groupe, pour, contre, abstentions, membres]) {
+  const { sigle, nom } = groupe;
 
   const pastille = creer("span", { classe: "pastille-groupe", attributs: { "aria-hidden": "true" } });
   if (groupe?.couleur && /^#[0-9a-fA-F]{6}$/.test(groupe.couleur)) {
