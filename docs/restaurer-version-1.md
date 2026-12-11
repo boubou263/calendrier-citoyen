@@ -64,6 +64,7 @@ Chaque grande version du site porte une étiquette :
 | `v3` | Assemblée nationale, Sénat et Conseil des ministres |
 | `v4` | Avec en plus une page par texte de loi (parcours, votes, journées de débat) |
 | `v5` | Avec en plus la page « Tous les textes » (recherche par mot) et les onglets Calendrier / Tous les textes |
+| `v6` | Avec en plus l'onglet « Députés » : recherche d'un député et ses votes, scrutin par scrutin |
 
 Pour revenir à une version, on utilise la même méthode que pour la version 1 (cas 3), en remplaçant `v1` par l'étiquette voulue, par exemple :
 
