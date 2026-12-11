@@ -53,18 +53,20 @@ Quelques minutes après le `git push`, GitHub republie automatiquement le site d
 
 *Méthode testée le 11 décembre 2026 sur une copie du projet : après restauration, les fichiers étaient strictement identiques à la version 1.*
 
-## Revenir à la version 2
+## Les étiquettes de version
 
-La version 2 (Assemblée nationale, séances du Sénat publiées par l'Assemblée, parcours des textes), en ligne jusqu'au 11 décembre 2026, porte l'étiquette **`v2`**. On y revient de la même façon que pour la version 1, en remplaçant `v1` par `v2` dans les commandes du cas 3 :
+Chaque grande version du site porte une étiquette :
+
+| Étiquette | Version |
+|---|---|
+| `v1` | Assemblée nationale seule (calendrier, votes, votes par groupe) |
+| `v2` | Assemblée nationale et Sénat complet (séances, ordre du jour, scrutins du Sénat, parcours des textes) |
+| `v3` | Assemblée nationale, Sénat et Conseil des ministres |
+
+Pour revenir à une version, on utilise la même méthode que pour la version 1 (cas 3), en remplaçant `v1` par l'étiquette voulue, par exemple :
 
 ```powershell
 git read-tree -u --reset v2
 ```
 
-## Revenir à la version 3
-
-La version 3 (Assemblée nationale et Sénat, sans le Conseil des ministres), en ligne jusqu'au 11 décembre 2026, porte l'étiquette **`v3`**. Même méthode, avec `v3` :
-
-```powershell
-git read-tree -u --reset v3
-```
+*Les étiquettes ont été renumérotées le 11 décembre 2026 : une étiquette par grande version.*
